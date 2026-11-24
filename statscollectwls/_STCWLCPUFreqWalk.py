@@ -12,7 +12,7 @@ at different levels. Run a simple busy loop workload on the target CPU while wal
 frequency range.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import sys
 import time

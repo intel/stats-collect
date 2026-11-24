@@ -13,7 +13,7 @@ the '/proc/interrupts' file. This is an internal sub-tool of the 'stats-collect'
 to be used directly by end users.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import re
 import sys

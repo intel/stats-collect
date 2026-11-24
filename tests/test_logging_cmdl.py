@@ -8,7 +8,7 @@
 
 """Test logging-related command-line options such as '-q', '-d', and '--debug-modules'."""
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import re
 from pathlib import Path

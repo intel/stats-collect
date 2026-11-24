@@ -12,7 +12,7 @@ API for creating and populating file previews. A file preview is a data tab elem
 the contents of one or multiple files, and possibly a diff between the files.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import difflib
 import filecmp

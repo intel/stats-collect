@@ -17,7 +17,7 @@ interrupts, IPMI in-band, sysinfo).
 the SUT via an external channel (e.g., AC power meter, IPMI out-of-band).
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import time

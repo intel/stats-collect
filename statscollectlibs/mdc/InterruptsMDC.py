@@ -10,7 +10,7 @@
 Provide the interrupts metrics definition class.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 from pathlib import Path
 from statscollectlibs.mdc import MDCBase

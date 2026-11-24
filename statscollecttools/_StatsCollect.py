@@ -11,7 +11,7 @@
 stats-collect - a tool for collecting and visualizing system statistics and telemetry.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import types
 import typing

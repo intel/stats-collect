@@ -19,7 +19,7 @@ Terminology:
                        consists of multiple metric definitions.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import re
 import typing

@@ -17,7 +17,7 @@ A raw test result is a directory containing the following files:
 A raw result class is a class representing a raw result directory and its contents.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pathlib import Path

@@ -17,7 +17,7 @@ Terminology.
                "category, dash, metric name".
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pathlib import Path

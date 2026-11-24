@@ -11,7 +11,7 @@
 Provide the capability of populating the IPMI statistics tab.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 from pathlib import Path
 from pepclibs.helperlibs import Logging, Trivial

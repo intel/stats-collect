@@ -12,7 +12,7 @@ Provide capability to execute a given command on a System Under Test (SUT) and c
 simultaneous collection of statistics.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import sys
 import time

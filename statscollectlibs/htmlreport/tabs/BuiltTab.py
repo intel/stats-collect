@@ -12,7 +12,7 @@ Provide several dataclasses representing built tabs and tab components. These cl
 serialized into JSON, which is read and interpreted by the JavaScript side of the HTML report.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from dataclasses import dataclass, field

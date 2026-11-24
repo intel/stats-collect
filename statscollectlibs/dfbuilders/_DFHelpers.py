@@ -10,7 +10,7 @@
 Miscellaneous helper functions shared by dataframe builder classes.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 def split_colname(colname: str) -> tuple[str | None, str]:
     """

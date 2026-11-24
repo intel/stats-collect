@@ -13,7 +13,7 @@ statistics (e.g., turbostat, IPMI). Generate the tab by parsing raw statistical 
 results and creating plots, histograms, tables, and more.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 from pathlib import Path

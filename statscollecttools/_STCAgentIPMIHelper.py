@@ -13,7 +13,7 @@ This is an internal sub-tool of the 'stats-collect' tool, not intended to be use
 users.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import sys
 import time

@@ -11,7 +11,7 @@
 API for generating 'stats-collect' statistics tab in HTML report.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import json
 import typing

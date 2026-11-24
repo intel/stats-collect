@@ -8,7 +8,7 @@
 
 """Provide the API for deploying the installables of tools in the 'stats-collect' project."""
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import sys
 import types

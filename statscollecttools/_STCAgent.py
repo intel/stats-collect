@@ -12,7 +12,7 @@ stc-agent - the statistics collection agent, a service for collecting statistics
 internal sub-tool of the 'stats-collect' tool, not intended to be used directly by end users.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import os
 import sys

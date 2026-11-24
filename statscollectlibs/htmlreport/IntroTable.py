@@ -12,7 +12,7 @@ Provide the 'IntroTable' class to generate the intro table for HTML reports. The
 top-level table summarizing test results.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 from pathlib import Path
 from dataclasses import dataclass

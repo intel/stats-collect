@@ -11,7 +11,7 @@ Provide the tab builder for the "Captured Output" tab, which just shows and comp
 stderr of the workload(s).
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 from pathlib import Path
 from pepclibs.helperlibs import Logging

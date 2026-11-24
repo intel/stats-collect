@@ -11,7 +11,7 @@ Provide constants for information about the 'stats-collect' tool, such as its
 name and version.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 

@@ -11,7 +11,7 @@ Provide base class for deploying non-driver installables (helpers). Refer to the
 docstring for terminology reference.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import os
 import typing

@@ -10,7 +10,7 @@
 Provide a class representing a loaded statistic.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import typing
 import pandas

@@ -9,7 +9,7 @@
 
 """This module contains miscellaneous functions used by various 'statscollecttools' modules."""
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import sys
 from pathlib import Path

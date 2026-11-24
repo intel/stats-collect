@@ -12,7 +12,7 @@
 #   - Make version handling like in pepc and remove the 'ToolInfo.py' file.
 #   - Make man page handling like in pepc.
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import types
 import typing

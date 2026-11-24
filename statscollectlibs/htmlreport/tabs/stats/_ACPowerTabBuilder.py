@@ -11,7 +11,7 @@
 Provide the capability of populating the AC Power statistics tab.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 from pathlib import Path
 from statscollectlibs.result.LoadedResult import LoadedResult

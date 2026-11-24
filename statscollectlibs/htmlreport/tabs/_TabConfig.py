@@ -12,7 +12,7 @@ Provide container and data tab configuration classes. The classes describe how t
 be built.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 from pepclibs.helperlibs.Exceptions import Error
 

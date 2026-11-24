@@ -12,7 +12,7 @@ Provide the capability of building a 'pandas.DataFrame' object out of a raw AC P
 file.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 from pathlib import Path
 import pandas

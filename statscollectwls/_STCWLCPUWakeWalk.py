@@ -12,7 +12,7 @@ stc-wl-cpu-wake-walk - a stats-collect workload for measuring an idle CPU which 
 certain wake period (launch distance). Walk through user-specified wake periods.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import sys
 import json

@@ -11,7 +11,7 @@
 Provide an API for populating the "cpufreq" data tab within the "SysInfo" container tab.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 from pathlib import Path
 from statscollectlibs.htmlreport.tabs.sysinfo import _SysInfoDTabBuilderBase

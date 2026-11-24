@@ -38,7 +38,7 @@ Helper deployable types:
        helper is trickier because all Python modules should also be deployed.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import copy
 import typing

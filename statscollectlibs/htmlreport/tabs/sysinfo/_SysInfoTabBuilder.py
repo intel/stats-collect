@@ -14,7 +14,7 @@ contents and more. Building the tab involves parsing raw system information file
 necessary files for the HTML report.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 from pathlib import Path
 from pepclibs.helperlibs import Logging

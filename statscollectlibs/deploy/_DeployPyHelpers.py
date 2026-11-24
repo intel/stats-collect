@@ -11,7 +11,7 @@ Provide API for deploying Python helpers (non-driver installables and deployable
 'DeployBase' module docstring for more information.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import stat
 import typing

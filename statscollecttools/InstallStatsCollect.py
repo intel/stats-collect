@@ -14,7 +14,7 @@ The 'install_stats_collect()' function installs 'stats-collect' into a virtual e
 on it. Use 'InstallPepc.install_pepc()' for that.
 """
 
-from __future__ import annotations # Remove when switching to Python 3.10+.
+from __future__ import annotations
 
 import types
 import typing
