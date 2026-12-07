@@ -33,5 +33,8 @@
   "bugs": {
     "url": "https://github.com/intel/stats-collect/issues"
   },
-  "homepage": "https://github.com/intel/stats-collect"
+  "homepage": "https://github.com/intel/stats-collect",
+  "overrides": {
+    "flat-cache": "^4.0.1"
+  }
 }
