@@ -189,7 +189,7 @@ class Plot:
             if hover_cd["title"] == self.xaxis_label or hover_cd["title"] == self.yaxis_label:
                 continue
 
-            short_unit = hover_cd.get("short_unit")
+            short_unit = hover_cd.get("short_unit", "")
             if not Trivial.is_num(row[colname]):
                 # If the value is not numeric, use it as-is.
                 val = row[colname]

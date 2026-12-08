@@ -66,7 +66,7 @@ def get_project_web_assets_envar(prjname):
     name = prjname.replace("-", "_").upper()
     return f"{name}_WEB_ASSETS_PATH"
 
-def find_project_web_assets(prjname, datadir, pman=None, what=None):
+def find_project_web_assets(prjname, datadir, pman=None, what=""):
     """
     Search for project 'prjname' web assets. The arguments are as follows:
       * prjname - name of the project the web-asset belongs to.
