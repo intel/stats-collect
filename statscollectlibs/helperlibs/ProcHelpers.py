@@ -151,7 +151,7 @@ def _wait_for_pids_to_die(pids: Iterable[int],
     pids_list: list[int] = list(pids)
     signalled: set[int] = set(pids_list)
 
-    start_time = time.time()
+    start_time = time.monotonic()
     while True:
         # Refresh the PIDs list to exclude already exited processes and zombies, and to include
         # new children.
@@ -162,7 +162,7 @@ def _wait_for_pids_to_die(pids: Iterable[int],
         # Check the timeout before signalling new children. A process that survives the signal may
         # restart every child that exits. Signalling a child and returning would hand the caller
         # a PID that is about to exit, and the replacement child would stay unknown.
-        if time.time() - start_time > timeout:
+        if time.monotonic() - start_time > timeout:
             return pids_list
 
         new_pids = [pid for pid in pids_list if pid not in signalled]
