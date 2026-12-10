@@ -73,26 +73,33 @@ def _get_children(pid: int,
         yield child_pid
         yield from _get_children(child_pid, pman)
 
-def _get_ps_state(pid: int, pman: ProcessManagerType) -> str:
+def _get_ps_states(pids: list[int], pman: ProcessManagerType) -> dict[int, str]:
     """
-    Get the process state of PID 'pid'.
+    Get the process states of PIDs in 'pids'.
 
     Args:
-        pid: The PID of the process to get the state of.
+        pids: The PIDs of the processes to get the states of.
         pman: The process manager to use for running 'ps'.
 
     Returns:
-        The single letter indicating the process state (e.g., 'R', 'S', 'Z'), or an empty string
-        if the process does not exist.
+        A dictionary mapping PIDs to the single letter indicating the process state (e.g., 'R',
+        'S', 'Z'). PIDs of processes that do not exist are not included.
     """
 
-    stat, _, exitcode = pman.run_join(f"ps -p {pid} -o stat --no-headers")
+    pids_comma = ",".join(str(pid) for pid in pids)
+    lines, _, exitcode = pman.run_nojoin(f"ps -p {pids_comma} -o pid=,stat=")
     if exitcode != 0:
-        return ""
-    stat = stat.strip()
-    if not stat or len(stat) > 5 or not stat[0].isalpha():
-        raise Error(f"Unexpected 'ps' stat output for PID {pid}: '{stat}'")
-    return stat[0]
+        # None of the processes exist.
+        return {}
+
+    states: dict[int, str] = {}
+    for line in lines:
+        split = line.split()
+        if len(split) != 2 or not Trivial.is_int(split[0]) or not split[1][0].isalpha():
+            raise Error(f"Unexpected 'ps' output for PIDs {pids_comma}: '{line.strip()}'")
+        states[int(split[0])] = split[1][0]
+
+    return states
 
 def _filter_pids(pids: Iterable[int],
                  pman: ProcessManagerType,
@@ -117,46 +124,69 @@ def _filter_pids(pids: Iterable[int],
             for child in _get_children(pid, pman):
                 pids_list.append(child)
 
-    # Drop zombie processes.
     pids_list = Trivial.list_dedup(pids_list)
-    result = []
-    for pid in pids_list:
-        state = _get_ps_state(pid, pman)
-        if not state or state == "Z":
-            continue
-        result.append(pid)
+    if not pids_list:
+        return []
 
-    return result
+    # Drop exited and zombie processes.
+    states = _get_ps_states(pids_list, pman)
+    return [pid for pid in pids_list if states.get(pid, "Z") != "Z"]
 
 def _wait_for_pids_to_die(pids: Iterable[int],
                           pman: ProcessManagerType,
+                          sig: signal.Signals,
                           include_children: bool = False,
                           timeout: int = 5,
-                          interval: float = 0.1) -> bool:
+                          interval: float = 0.1,
+                          su: bool = False) -> list[int]:
     """
-    Wait for processes to exit.
+    Wait for processes that were sent signal 'sig' to exit.
 
     Args:
         pids: Integer PID numbers to wait for.
-        pman: The process manager to use for running 'pgrep' and 'ps'.
-        include_children: If 'True', also wait for child processes of each PID to exit.
+        pman: The process manager to use for running 'pgrep', 'ps', and 'kill'.
+        sig: The signal that was sent to the processes.
+        include_children: If 'True', also wait for child processes of each PID to exit, and send
+                          signal 'sig' to the child processes that appear while waiting.
         timeout: Maximum number of seconds to wait before giving up.
         interval: Number of seconds to sleep between polls.
+        su: If 'True', run the kill command with superuser privileges.
 
     Returns:
-        'True' if all processes exited within 'timeout' seconds, 'False' otherwise.
+        The list of PIDs that did not exit within 'timeout' seconds, empty if all processes exited.
+
+    Notes:
+        - A process that is being killed may start new child processes, for example to restart
+          the child that was just killed. This is why new children are signalled while waiting.
     """
 
+    pids_list: list[int] = list(pids)
+    signalled: set[int] = set(pids_list)
+
     start_time = time.time()
-    while time.time() - start_time <= timeout:
-        # Refresh the PIDs list to exclude already exited processes and zombies.
-        pids = _filter_pids(pids, pman, include_children=include_children)
-        if not pids:
-            return True
+    while True:
+        # Refresh the PIDs list to exclude already exited processes and zombies, and to include
+        # new children.
+        pids_list = _filter_pids(pids_list, pman, include_children=include_children)
+        if not pids_list:
+            return []
+
+        new_pids = [pid for pid in pids_list if pid not in signalled]
+        if new_pids:
+            signalled.update(new_pids)
+            pids_space = " ".join(str(pid) for pid in new_pids)
+            _LOG.debug("Sending '%s' signal to new child process%s: %s",
+                       sig.name, pman.hostmsg, pids_space)
+            try:
+                pman.run_verify(f"kill -{sig.value} {pids_space}", su=su)
+            except Error as err:
+                # The process may have exited already. If it did not, the caller reports it.
+                _LOG.debug("Sending signal '%s' failed:\n%s", sig.name, err.indent(2))
+
+        if time.time() - start_time > timeout:
+            return pids_list
 
         time.sleep(interval)
-
-    return False
 
 def signal_pids(pids: Iterable[int],
                 pman: ProcessManagerType | None = None,
@@ -230,16 +260,13 @@ def signal_pids(pids: Iterable[int],
             return
 
         # Give the processes up to 5 seconds to die.
-        if _wait_for_pids_to_die(pids_list, wpman, include_children=include_children, timeout=5,
-                                 interval=interval):
+        pids_list = _wait_for_pids_to_die(pids_list, wpman, sig, include_children=include_children,
+                                          timeout=5, interval=interval, su=su)
+        if not pids_list:
             return
 
         if sig is signal.SIGTERM:
             # Something refused to die, try SIGKILL.
-            pids_list = _filter_pids(pids_list, wpman, include_children=include_children)
-            if not pids_list:
-                return
-
             try:
                 pids_space = " ".join(str(p) for p in pids_list)
                 wpman.run_verify(f"kill -9 {pids_space}", su=su)
@@ -249,15 +276,13 @@ def signal_pids(pids: Iterable[int],
                     raise
 
             # Give the processes another 5 seconds to die.
-            if _wait_for_pids_to_die(pids_list, wpman, include_children=include_children, timeout=5,
-                                     interval=interval):
+            pids_list = _wait_for_pids_to_die(pids_list, wpman, signal.SIGKILL,
+                                              include_children=include_children, timeout=5,
+                                              interval=interval, su=su)
+            if not pids_list:
                 return
 
         # Something refused to die, find out what.
-        pids_list = _filter_pids(pids_list, wpman, include_children=include_children)
-        if not pids_list:
-            return
-
         pids_comma = ",".join(str(p) for p in pids_list)
         msg, _, = wpman.run_verify_join(f"ps -ww -fp {pids_comma} --no-headers")
         if not msg:
