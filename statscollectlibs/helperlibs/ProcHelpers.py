@@ -139,7 +139,7 @@ def _wait_for_pids_to_die(pids: Iterable[int],
 
     Args:
         pids: Integer PID numbers to wait for.
-        pman: The process manager to use for running 'ps' and sending signal 0.
+        pman: The process manager to use for running 'pgrep' and 'ps'.
         include_children: If 'True', also wait for child processes of each PID to exit.
         timeout: Maximum number of seconds to wait before giving up.
         interval: Number of seconds to sleep between polls.
@@ -153,13 +153,6 @@ def _wait_for_pids_to_die(pids: Iterable[int],
         # Refresh the PIDs list to exclude already exited processes and zombies.
         pids = _filter_pids(pids, pman, include_children=include_children)
         if not pids:
-            return True
-
-        # Check if processes have exited (special signal "0").
-        pids_str = " ".join(str(pid) for pid in pids)
-        _, _, exitcode = pman.run(f"kill -0 {pids_str}")
-        if exitcode == 1:
-            # All processes have exited.
             return True
 
         time.sleep(interval)
