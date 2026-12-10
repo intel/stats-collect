@@ -74,7 +74,7 @@ def validate_mdd(mdd: dict[str, MDTypedDict], mdd_src: str | None = None):
                      case of an error.
 
         Raises:
-            ErrorBadFOrmat: If MDD has bad format.
+            ErrorBadFormat: The MDD has bad format.
     """
 
     def _raise(msg: str) -> NoReturn:
