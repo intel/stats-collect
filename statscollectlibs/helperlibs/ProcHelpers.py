@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: ts=4 sw=4 tw=100 et ai si
 #
 # Copyright (C) 2020-2026 Intel Corporation
@@ -7,27 +6,35 @@
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
 """
-This module contains misc. helper functions related to processes (tasks).
+Provide helper functions for managing processes.
+
+Public functions overview.
+
+    - 'bind_pid()' - bind a process to CPUs.
+    - 'signal_pids()' - send a signal to processes with the specified PIDs.
+    - 'grep_processes()' - find processes matching a regular expression.
+    - 'signal_processes()' - send a signal to processes matching a regular expression.
 """
 
 from __future__ import annotations
 
 import re
+import signal
 import time
 import typing
-import signal
+
 from pepclibs.helperlibs import Logging, ProcessManager, Trivial
 from pepclibs.helperlibs.Exceptions import Error
 
 if typing.TYPE_CHECKING:
-    from typing import Generator, Iterable
+    from collections.abc import Iterable
+    from typing import Final
+
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
-_LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.stats-collect.{__name__}")
+_LOG: Final = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.stats-collect.{__name__}")
 
-def bind_pid(pid: int,
-             cpus: Iterable[int],
-             pman: ProcessManagerType | None = None):
+def bind_pid(pid: int, cpus: Iterable[int], pman: ProcessManagerType | None = None):
     """
     Bind a process with PID 'pid' to CPUs in 'cpus'.
 
@@ -88,13 +95,13 @@ def _filter_pids(pids: Iterable[int],
     Filter PIDs to only those that are alive and not zombies.
 
     Args:
-        pids: Integer PID numbers to filter.
+        pids: The PIDs to filter.
         pman: The process manager to use for running 'ps'.
         include_children: If 'True', also include all descendants of each PID (children,
                           grandchildren, etc.).
 
     Returns:
-        The filtered list of integer PID numbers that are alive and not zombies.
+        The PIDs of the processes that are alive and not zombies.
     """
 
     pids_list: list[int] = Trivial.list_dedup(list(pids))
@@ -131,14 +138,14 @@ def _wait_for_pids_to_die(pids: Iterable[int],
     Wait for processes that were sent signal 'sig' to exit.
 
     Args:
-        pids: Integer PID numbers to wait for.
+        pids: The PIDs of the processes to wait for.
         pman: The process manager to use for running 'ps' and 'kill'.
         sig: The signal that was sent to the processes.
         include_children: If 'True', also wait for child processes of each PID to exit, and send
                           signal 'sig' to the child processes that appear while waiting.
         timeout: Maximum number of seconds to wait before giving up.
         interval: Number of seconds to sleep between polls.
-        su: If 'True', run the kill command with superuser privileges.
+        su: If 'True', run the 'kill' command with superuser privileges.
 
     Returns:
         The list of PIDs that did not exit within 'timeout' seconds, empty if all processes exited.
@@ -155,7 +162,7 @@ def _wait_for_pids_to_die(pids: Iterable[int],
     while True:
         # Refresh the PIDs list to exclude already exited processes and zombies, and to include
         # new children.
-        pids_list = _filter_pids(pids_list, pman, include_children=include_children)
+        pids_list = _filter_pids(pids_list, pman, include_children)
         if not pids_list:
             return []
 
@@ -169,13 +176,16 @@ def _wait_for_pids_to_die(pids: Iterable[int],
         if new_pids:
             signalled.update(new_pids)
             pids_space = " ".join(str(pid) for pid in new_pids)
+
             _LOG.debug("Sending '%s' signal to new child process%s: %s",
                        sig.name, pman.hostmsg, pids_space)
+
             try:
                 pman.run_verify(f"kill -{sig.value} {pids_space}", su=su)
             except Error as err:
                 # The process may have exited already. If it did not, the caller reports it.
-                _LOG.debug("Sending signal '%s' failed:\n%s", sig.name, err.indent(2))
+                errmsg = err.indent(2)
+                _LOG.debug("Sending signal '%s' failed:\n%s", sig.name, errmsg)
 
         time.sleep(interval)
 
@@ -185,30 +195,29 @@ def signal_pids(pids: Iterable[int],
                 include_children: bool = False,
                 must_die: bool = False,
                 interval: float = 0.1,
-                su: bool = False):
+                su: bool = False) -> None:
     """
     Send signal 'sig' to processes in 'pids'.
 
     Args:
-        pids: Integer PID numbers to signal.
+        pids: The PIDs of the processes to signal.
         pman: The process manager object that defines the system to signal the processes on
               (local host by default).
         sig: The signal to send to the processes, default is 'signal.SIGTERM'.
         include_children: Also signal child processes of each PID. Only valid with 'SIGTERM' and
                           'SIGKILL'.
-        must_die: Wait for processes to exit and raise 'Error' if any survive. When 'True' and
-                  'sig' is 'SIGTERM', also escalates to 'SIGKILL' if processes do not exit within
-                  the timeout. Only valid with 'SIGTERM' and 'SIGKILL'.
+        must_die: Wait for the processes to exit. Only valid with 'SIGTERM' and 'SIGKILL'.
         interval: Number of seconds to sleep between polls when waiting for processes to exit.
-        su: If 'True', run the kill command with superuser privileges.
+        su: If 'True', run the 'kill' command with superuser privileges.
 
     Notes:
-        - When 'must_die' is 'False', the signal is sent and the function returns immediately
-          without checking whether the processes actually exited.
-        - When 'must_die' is 'True' and 'sig' is 'SIGTERM', waits up to 5 seconds for processes
-          to exit, then escalates to 'SIGKILL'. Raises 'Error' if any process survives.
-        - When 'must_die' is 'True' and 'sig' is 'SIGKILL', waits up to 5 seconds and raises
-          'Error' if any process survives.
+        - When 'must_die' is 'False', send the signal and return without checking whether the
+          processes exited.
+        - When 'must_die' is 'True' and 'sig' is 'SIGTERM', wait up to 5 seconds for the processes
+          to exit, then send 'SIGKILL' to the processes that did not exit and wait up to 5 more
+          seconds. Raise 'Error' if a process does not exit.
+        - When 'must_die' is 'True' and 'sig' is 'SIGKILL', wait up to 5 seconds for the processes
+          to exit. Raise 'Error' if a process does not exit.
     """
 
     pids_list: list[int] = list(pids)
@@ -219,33 +228,30 @@ def signal_pids(pids: Iterable[int],
                     f"'{sig.name}' signal")
 
     with ProcessManager.pman_or_local(pman) as wpman:
-        pids_list = _filter_pids(pids_list, wpman, include_children=include_children)
+        pids_list = _filter_pids(pids_list, wpman, include_children)
         if not pids_list:
             return
 
         pids_space = " ".join(str(p) for p in pids_list)
         pids_comma = ", ".join(str(p) for p in pids_list)
+
         _LOG.debug("Sending '%s' signal to the following process%s: %s",
                    sig.name, wpman.hostmsg, pids_comma)
 
         try:
-            # Note: Do not try to use '--', like in 'kill -9 -- 1234' - 'dash' does not support it.
+            # Do not use '--', as in 'kill -9 -- 1234', because 'dash' does not support it.
             wpman.run_verify(f"kill -{sig.value} {pids_space}", su=su)
         except Error as err:
+            errmsg = err.indent(2)
             if not killing:
                 raise Error(f"Failed to send signal '{sig.name}' to the following PIDs"
-                            f"{wpman.hostmsg}:\n{pids_comma}:\n{err.indent(2)}") from err
+                            f"{wpman.hostmsg}:\n{pids_comma}:\n{errmsg}") from err
 
-            # We are trying to terminate processes, but an error happened. Do not give up yet. Here
-            # is an example to demonstrate why.
-            #
-            # One of the processes in the list is owned by a different user (e.g., root). Let's call
-            # it process A. We have no permissions to kill process A, but we can kill other
-            # processes in the 'pids' list. But often killing other processes in the 'pids' list
-            # will make process A exit. This is why we do not error out just yet. So the strategy is
-            # to do the second signal sending round and often times it happens without errors, and
-            # all the processes that we want to kill just go away.
-            _LOG.debug("Sending signal '%s' failed:\n%s", sig.name, err.indent(2))
+            # Do not give up when terminating processes fails. For example, one of the processes
+            # may be owned by another user, so signalling it is not permitted. Killing the other
+            # processes often makes that process exit too. The wait below finds the processes
+            # that did not exit.
+            _LOG.debug("Sending signal '%s' failed:\n%s", sig.name, errmsg)
 
         if not must_die:
             return
@@ -257,7 +263,7 @@ def signal_pids(pids: Iterable[int],
             return
 
         if sig is signal.SIGTERM:
-            # Something refused to die, try SIGKILL.
+            # Something refused to die, try 'SIGKILL'.
             try:
                 pids_space = " ".join(str(p) for p in pids_list)
                 wpman.run_verify(f"kill -9 {pids_space}", su=su)
@@ -275,7 +281,7 @@ def signal_pids(pids: Iterable[int],
 
         # Something refused to die, find out what.
         pids_comma = ",".join(str(p) for p in pids_list)
-        msg, _, = wpman.run_verify_join(f"ps -ww -fp {pids_comma} --no-headers")
+        msg, _ = wpman.run_verify_join(f"ps -ww -fp {pids_comma} --no-headers")
         if not msg:
             msg = "PIDs " + ", ".join(str(p) for p in pids_list)
 
@@ -290,7 +296,7 @@ def grep_processes(regex: str | re.Pattern[str],
 
     Args:
         regex: A regular expression (string or compiled pattern) matched against the process
-               executable name and command-line arguments.
+               executable name and command line arguments.
         pman: The process manager object that defines the system to search for processes on
               (local host by default).
 
@@ -298,7 +304,7 @@ def grep_processes(regex: str | re.Pattern[str],
         A list of '(pid, command_line)' tuples for each matching process.
     """
 
-    # Use '-ww' to disable 'ps' column-width truncation so long command lines are not cut off.
+    # Use '-ww' to disable 'ps' column width truncation so long command lines are not cut off.
     cmd = "ps -ww axo pid,args"
 
     with ProcessManager.pman_or_local(pman) as wpman:
@@ -307,13 +313,14 @@ def grep_processes(regex: str | re.Pattern[str],
         if len(stdout) < 2:
             stdout_str = "".join(stdout)
             stderr_str = "".join(stderr)
-            raise Error(f"No processes found at all{wpman.hostmsg}\nExecuted this command:\n{cmd}\n"
-                        f"stdout:\n{stdout_str}\nstderr:\n{stderr_str}")
+            raise Error(f"No processes found at all{wpman.hostmsg}.\nExecuted this command:\n{cmd}"
+                        f"\nstdout:\n{stdout_str}\nstderr:\n{stderr_str}")
 
-        procs = []
+        procs: list[tuple[int, str]] = []
         for line in stdout[1:]:
             pid_str, comm = line.strip().split(" ", 1)
-            pid = Trivial.str_to_int(pid_str)
+            pid = Trivial.str_to_int(pid_str, what="PID")
+
             if wpman.hostname == "localhost" and pid == Trivial.get_pid():
                 continue
             if re.search(regex, comm):
@@ -335,7 +342,7 @@ def signal_processes(regex: str | re.Pattern[str],
 
     Args:
         regex: A regular expression (string or compiled pattern) matched against the process
-               executable name and command-line arguments.
+               executable name and command line arguments.
         sig: The signal to send to matching processes, default is 'signal.SIGTERM'.
         include_children: Also signal child processes of each matching PID. Only valid with
                           'SIGTERM' and 'SIGKILL'.
@@ -344,11 +351,11 @@ def signal_processes(regex: str | re.Pattern[str],
                   the timeout. Only valid with 'SIGTERM' and 'SIGKILL'.
         interval: Number of seconds to sleep between polls when waiting for processes to exit.
         log: If 'True', log a message including the PIDs of the processes being signalled.
-        name: A human-readable description of the processes, used in the log message when 'log'
-              is 'True'. Defaults to "the following process(es)" when empty.
+        name: A description of the processes, used in the log message when 'log' is 'True'.
+              Defaults to "the following process(es)" when empty.
         pman: The process manager object that defines the system to search for processes on
               (local host by default).
-        su: If 'True', run the kill command with superuser privileges.
+        su: If 'True', run the 'kill' command with superuser privileges.
 
     Returns:
         A list of '(pid, command_line)' tuples for each signalled process, or an empty list if
@@ -371,4 +378,5 @@ def signal_processes(regex: str | re.Pattern[str],
 
         signal_pids(pids, pman=wpman, sig=sig, include_children=include_children,
                     must_die=must_die, interval=interval, su=su)
+
         return procs
