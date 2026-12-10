@@ -48,58 +48,38 @@ def bind_pid(pid: int,
             errmsg = err.indent(2)
             raise Error(f"Failed to bind PID {pid} to CPUs {cpus_str}:\n{errmsg}") from err
 
-def _get_children(pid: int,
-                  pman: ProcessManagerType) -> Generator[int, None, None]:
+def _get_procs_info(pman: ProcessManagerType) -> tuple[dict[int, str], dict[int, list[int]]]:
     """
-    Yield all descendants of PID 'pid' (children, grandchildren, etc.).
+    Get the states and the children of all processes.
 
     Args:
-        pid: The PID of the process to get descendants of.
-        pman: The process manager to use for running 'pgrep'.
-
-    Yields:
-        Descendant PIDs. Yields nothing if the process does not exist or has no children.
-    """
-
-    children, _, exitcode = pman.run_nojoin(f"pgrep -P {pid}")
-    if exitcode != 0:
-        return
-
-    for child in children:
-        child = child.strip()
-        if not Trivial.is_int(child):
-            raise Error(f"Unexpected non-integer 'pgrep' output: '{child}'")
-        child_pid = int(child)
-        yield child_pid
-        yield from _get_children(child_pid, pman)
-
-def _get_ps_states(pids: list[int], pman: ProcessManagerType) -> dict[int, str]:
-    """
-    Get the process states of PIDs in 'pids'.
-
-    Args:
-        pids: The PIDs of the processes to get the states of.
         pman: The process manager to use for running 'ps'.
 
     Returns:
-        A dictionary mapping PIDs to the single letter indicating the process state (e.g., 'R',
-        'S', 'Z'). PIDs of processes that do not exist are not included.
+        A tuple of 2 dictionaries.
+          - Process states: maps PIDs to the single letter indicating the process state (e.g.,
+            'R', 'S', 'Z').
+          - Process children: maps PIDs to the list of PIDs of the direct children.
     """
 
-    pids_comma = ",".join(str(pid) for pid in pids)
-    lines, _, exitcode = pman.run_nojoin(f"ps -p {pids_comma} -o pid=,stat=")
-    if exitcode != 0:
-        # None of the processes exist.
-        return {}
+    cmd = "ps -e -o pid=,ppid=,stat="
+    lines, _ = pman.run_verify_nojoin(cmd)
 
     states: dict[int, str] = {}
+    children: dict[int, list[int]] = {}
+
     for line in lines:
         split = line.split()
-        if len(split) != 2 or not Trivial.is_int(split[0]) or not split[1][0].isalpha():
-            raise Error(f"Unexpected 'ps' output for PIDs {pids_comma}: '{line.strip()}'")
-        states[int(split[0])] = split[1][0]
+        if len(split) != 3 or not Trivial.is_int(split[0]) or not Trivial.is_int(split[1]) or \
+           not split[2][0].isalpha():
+            raise Error(f"Unexpected output of the '{cmd}' command{pman.hostmsg}: "
+                        f"'{line.strip()}'")
 
-    return states
+        pid, ppid = int(split[0]), int(split[1])
+        states[pid] = split[2][0]
+        children.setdefault(ppid, []).append(pid)
+
+    return states, children
 
 def _filter_pids(pids: Iterable[int],
                  pman: ProcessManagerType,
@@ -109,27 +89,35 @@ def _filter_pids(pids: Iterable[int],
 
     Args:
         pids: Integer PID numbers to filter.
-        pman: The process manager to use for running 'pgrep' and 'ps'.
-        include_children: If 'True', also include child processes of each PID.
+        pman: The process manager to use for running 'ps'.
+        include_children: If 'True', also include all descendants of each PID (children,
+                          grandchildren, etc.).
 
     Returns:
         The filtered list of integer PID numbers that are alive and not zombies.
     """
 
-    pids_list: list[int] = list(pids)
-
-    if include_children:
-        # Find all children of each process.
-        for pid in pids_list:
-            for child in _get_children(pid, pman):
-                pids_list.append(child)
-
-    pids_list = Trivial.list_dedup(pids_list)
+    pids_list: list[int] = Trivial.list_dedup(list(pids))
     if not pids_list:
         return []
 
+    states, children = _get_procs_info(pman)
+
+    if include_children:
+        # Walk the process tree and append all descendants of every PID.
+        seen: set[int] = set(pids_list)
+        queue: list[int] = list(pids_list)
+
+        while queue:
+            pid = queue.pop()
+            for child in children.get(pid, ()):
+                if child in seen:
+                    continue
+                seen.add(child)
+                queue.append(child)
+                pids_list.append(child)
+
     # Drop exited and zombie processes.
-    states = _get_ps_states(pids_list, pman)
     return [pid for pid in pids_list if states.get(pid, "Z") != "Z"]
 
 def _wait_for_pids_to_die(pids: Iterable[int],
@@ -144,7 +132,7 @@ def _wait_for_pids_to_die(pids: Iterable[int],
 
     Args:
         pids: Integer PID numbers to wait for.
-        pman: The process manager to use for running 'pgrep', 'ps', and 'kill'.
+        pman: The process manager to use for running 'ps' and 'kill'.
         sig: The signal that was sent to the processes.
         include_children: If 'True', also wait for child processes of each PID to exit, and send
                           signal 'sig' to the child processes that appear while waiting.

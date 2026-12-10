@@ -78,7 +78,6 @@ STC_DEPENDENCIES: Final[tuple[str, ...]] = (
     "id",
     "taskset",
     "uname",
-    "pgrep",
     "ps")
 
 # Directories and files to exclude when copying stats-collect project sources to a remote host.

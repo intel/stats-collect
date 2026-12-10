@@ -103,7 +103,7 @@ present on your system.
 **Tools used by `stats-collect` at runtime:**
 
 - `cat`, `id`, `uname` from the `coreutils` package.
-- `pgrep`, `ps` from the `procps` package.
+- `ps` from the `procps` package.
 
 `stats-collect` uses statistics collectors such as `turbostat` and `ipmi`. The `turbostat`
 collector requires the `turbostat` tool, and the `ipmi` collector requires `ipmitool`. Not all
