@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: ts=4 sw=4 tw=100 et ai si
 #
 # Copyright (C) 2026 Intel Corporation
@@ -23,7 +22,8 @@ from statscollectlibs.helperlibs import ProcHelpers
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import Final, Generator, cast
+    from collections.abc import Generator
+    from typing import Final, cast
 
     from pepclibs.helperlibs.ProcessManager import ProcessManagerType
 
