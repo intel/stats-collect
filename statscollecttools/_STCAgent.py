@@ -26,8 +26,8 @@ import argparse
 import contextlib
 from pathlib import Path
 from pepclibs.helperlibs import Logging, ArgParse, LocalProcessManager, Trivial, ClassHelpers
+from pepclibs.helperlibs import ProcHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied
-from statscollectlibs.helperlibs import ProcHelpers
 from statscollecttools import ToolInfo, _Common
 
 if typing.TYPE_CHECKING:

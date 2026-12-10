@@ -22,9 +22,9 @@ import argparse
 from pathlib import Path
 from pepclibs import PStates, CPUInfo
 from pepclibs.helperlibs import Logging, ArgParse, ClassHelpers, Human, Trivial, LocalProcessManager
+from pepclibs.helperlibs import ProcHelpers
 from pepclibs.helperlibs.Exceptions import Error
 from statscollecttools import _Common
-from statscollectlibs.helperlibs import ProcHelpers
 
 TOOLNAME = "stc-wl-cpu-freq-walk"
 VERSION = "0.1"

@@ -18,11 +18,10 @@ import typing
 import contextlib
 
 import pytest
-from pepclibs.helperlibs import Trivial, Exceptions
+from pepclibs.helperlibs import Trivial, Exceptions, ProcHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorPermissionDenied
 from statscollectlibs.collector import _Collectors
 from statscollectlibs.deploy import DeployHelpersBase
-from statscollectlibs.helperlibs import ProcHelpers
 from statscollectlibs.parsers import InterruptsParser, TurbostatParser
 from tests import _Common
 

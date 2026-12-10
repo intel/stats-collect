@@ -21,9 +21,8 @@ import typing
 import itertools
 from collections import deque
 from pathlib import Path
-from pepclibs.helperlibs import Logging, ClassHelpers, Human
+from pepclibs.helperlibs import Logging, ClassHelpers, Human, ProcHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
-from statscollectlibs.helperlibs import ProcHelpers
 from statscollectlibs.mdc import MDCBase
 from statscollectlibs.result._WORawResult import WORawResult
 from statscollectlibs.collector.StatsCollect import StatsCollect

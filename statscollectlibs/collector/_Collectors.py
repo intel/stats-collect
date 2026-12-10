@@ -26,10 +26,11 @@ import socket
 import contextlib
 from pathlib import Path
 from pepclibs.helperlibs import Logging, LocalProcessManager, Trivial, ClassHelpers, KernelVersion
+from pepclibs.helperlibs import ProcHelpers
 from pepclibs.helperlibs.Exceptions import Error, ErrorExists
 from statscollectlibs.collector import _SysInfo
 from statscollectlibs.deploy import DeployHelpersBase
-from statscollectlibs.helperlibs import ProcHelpers, RemoteHelpers
+from statscollectlibs.helperlibs import RemoteHelpers
 
 if typing.TYPE_CHECKING:
     from typing import Final, TypedDict

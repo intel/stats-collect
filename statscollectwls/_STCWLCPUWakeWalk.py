@@ -20,10 +20,9 @@ import time
 import typing
 import argparse
 from pathlib import Path
-from pepclibs.helperlibs import Logging, ArgParse, Human, Trivial, ClassHelpers
+from pepclibs.helperlibs import Logging, ArgParse, Human, Trivial, ClassHelpers, ProcHelpers
 from pepclibs.helperlibs.Exceptions import Error
 from statscollecttools import _Common
-from statscollectlibs.helperlibs import ProcHelpers
 
 if typing.TYPE_CHECKING:
     from typing import IO, Iterator, TypedDict

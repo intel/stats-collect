@@ -11,6 +11,8 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Removed
 
+- Remove the `ProcHelpers` module, it moved to pepc.
+
 ### Changed
 
 ## [1.0.73] - 2026-12-09
