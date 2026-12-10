@@ -171,6 +171,12 @@ def _wait_for_pids_to_die(pids: Iterable[int],
         if not pids_list:
             return []
 
+        # Check the timeout before signalling new children. A process that survives the signal may
+        # restart every child that exits. Signalling a child and returning would hand the caller
+        # a PID that is about to exit, and the replacement child would stay unknown.
+        if time.time() - start_time > timeout:
+            return pids_list
+
         new_pids = [pid for pid in pids_list if pid not in signalled]
         if new_pids:
             signalled.update(new_pids)
@@ -182,9 +188,6 @@ def _wait_for_pids_to_die(pids: Iterable[int],
             except Error as err:
                 # The process may have exited already. If it did not, the caller reports it.
                 _LOG.debug("Sending signal '%s' failed:\n%s", sig.name, err.indent(2))
-
-        if time.time() - start_time > timeout:
-            return pids_list
 
         time.sleep(interval)
 
