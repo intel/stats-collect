@@ -73,7 +73,7 @@ def _get_children(pid: int,
         yield child_pid
         yield from _get_children(child_pid, pman)
 
-def _get_ps_state(pid: int, pman: ProcessManagerType) -> tuple[str, str]:
+def _get_ps_state(pid: int, pman: ProcessManagerType) -> str:
     """
     Get the process state of PID 'pid'.
 
@@ -82,18 +82,17 @@ def _get_ps_state(pid: int, pman: ProcessManagerType) -> tuple[str, str]:
         pman: The process manager to use for running 'ps'.
 
     Returns:
-        A tuple of '(state, modifiers)' where 'state' is the single letter indicating the process
-        state (e.g., 'R', 'S', 'Z'), and 'modifiers' is the string of additional modifier
-        characters (possibly empty). Returns '("", "")' if the process does not exist.
+        The single letter indicating the process state (e.g., 'R', 'S', 'Z'), or an empty string
+        if the process does not exist.
     """
 
     stat, _, exitcode = pman.run_join(f"ps -p {pid} -o stat --no-headers")
     if exitcode != 0:
-        return "", ""
+        return ""
     stat = stat.strip()
     if not stat or len(stat) > 5 or not stat[0].isalpha():
         raise Error(f"Unexpected 'ps' stat output for PID {pid}: '{stat}'")
-    return stat[0], stat[1:]
+    return stat[0]
 
 def _filter_pids(pids: Iterable[int],
                  pman: ProcessManagerType,
@@ -122,7 +121,7 @@ def _filter_pids(pids: Iterable[int],
     pids_list = Trivial.list_dedup(pids_list)
     result = []
     for pid in pids_list:
-        state, _ = _get_ps_state(pid, pman)
+        state = _get_ps_state(pid, pman)
         if not state or state == "Z":
             continue
         result.append(pid)
@@ -226,9 +225,6 @@ def signal_pids(pids: Iterable[int],
             # to do the second signal sending round and often times it happens without errors, and
             # all the processes that we want to kill just go away.
             _LOG.debug("Sending signal '%s' failed:\n%s", sig.name, err.indent(2))
-
-        if not killing:
-            return
 
         if not must_die:
             return
