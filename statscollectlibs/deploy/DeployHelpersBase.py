@@ -48,7 +48,7 @@ def get_deploy_path(prjname: str,
         return deploy_path
 
     envar = ProjectFiles.get_project_helpers_envar(prjname)
-    stdout, _ = pman.run_verify_join(f"echo ${envar}")
+    stdout, _ = pman.run_verify(f"echo ${envar}")
     helpers_path: str | Path = stdout.strip()
 
     if not helpers_path:
@@ -190,7 +190,7 @@ class DeployHelpersBase(DeployInstallableBase.DeployInstallableBase):
                 inst_dstdir = self._stmpdir / f"{installable}-deployed"
                 # Install by running 'make install'.
                 cmd = f"make -C '{sinstpath}' install PREFIX='{inst_dstdir}'"
-                stdout, stderr = self._spman.run_verify_join(cmd)
+                stdout, stderr = self._spman.run_verify(cmd)
                 self._log_cmd_output(stdout, stderr)
 
                 self._spman.rsync(str(inst_dstdir) + "/bin/", deploy_path,

@@ -249,7 +249,7 @@ def install_stats_collect(pman: ProcessManagerType,
 
     if min_version:
         stc_bin = installer.install_path / "bin" / "stats-collect"
-        stdout, _ = pman.run_verify_join(f"'{stc_bin}' --version")
+        stdout, _ = pman.run_verify(f"'{stc_bin}' --version")
         installed_version = stdout.strip()
         what = "stats-collect version component"
         installed_ver = tuple(Trivial.str_to_int(num, what=what)

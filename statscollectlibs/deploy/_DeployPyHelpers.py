@@ -115,7 +115,7 @@ class DeployPyHelpers(DeployHelpersBase.DeployHelpersBase):
         # All Python helper deployables must implement the '--print-module-paths' option.
         cmd = f"{deployable_path} --print-module-paths"
         with LocalProcessManager.LocalProcessManager() as lpman:
-            stdout, _ = lpman.run_verify_join(cmd)
+            stdout, _ = lpman.run_verify(cmd)
         return [Path(path) for path in stdout.splitlines()]
 
     @staticmethod

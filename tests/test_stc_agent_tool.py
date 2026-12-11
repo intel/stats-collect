@@ -127,7 +127,7 @@ def test_cmdl_help(params: _TestParamsTypedDict):
     pman = params["pman"]
     stc_agent_path = params["stc_agent_path"]
 
-    stdout, stderr, exitcode = pman.run_join(f"{stc_agent_path} -h")
+    stdout, stderr, exitcode = pman.run(f"{stc_agent_path} -h")
 
     assert exitcode == 0, f"'stc-agent -h' exited with code {exitcode}\nstderr:\n{stderr}"
     assert stdout, "'stc-agent -h' printed nothing to stdout"
@@ -143,7 +143,7 @@ def test_cmdl_mutual_exclusion(params: _TestParamsTypedDict):
     pman = params["pman"]
     stc_agent_path = params["stc_agent_path"]
 
-    _, stderr, exitcode = pman.run_join(f"{stc_agent_path} --unix /tmp/test.sock --port 0")
+    _, stderr, exitcode = pman.run(f"{stc_agent_path} --unix /tmp/test.sock --port 0")
 
     assert exitcode != 0, "'stc-agent --unix <path> --port N' should have exited with an error"
     assert stderr, "'stc-agent --unix <path> --port N' printed nothing to stderr"
@@ -159,7 +159,7 @@ def test_cmdl_print_module_paths(params: _TestParamsTypedDict):
     pman = params["pman"]
     stc_agent_path = params["stc_agent_path"]
 
-    stdout, stderr, exitcode = pman.run_nojoin(f"{stc_agent_path} --print-module-paths")
+    stdout, stderr, exitcode = pman.run(f"{stc_agent_path} --print-module-paths", join=False)
 
     assert exitcode == 0, \
            f"'stc-agent --print-module-paths' exited with code {exitcode}\nstderr:\n{stderr}"
@@ -256,7 +256,7 @@ def _start_stc_agent(pman: ProcessManagerType,
     proc = pman.run_async(f"{stc_agent_path} --port 0")
     try:
         # 'stc-agent' prints a "Listening on TCP port N" message when ready.
-        stdout, _, _ = proc.wait_nojoin(timeout=10, lines=(1, 0))
+        stdout, _, _ = proc.wait(timeout=10, lines=(1, 0), join=False)
         assert stdout, "'stc-agent' did not print anything to stdout within the startup timeout"
 
         pfx = "Listening on TCP port "
