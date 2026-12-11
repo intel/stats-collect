@@ -76,7 +76,7 @@ class DeployInstallableBase(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the object."""
 
-        ClassHelpers.close(self, close_attrs=("_btchk",),
+        ClassHelpers.close(self, close_attrs={"_btchk": self._close_btchk},
                            unref_attrs=("_spman", "_bpman", "_cpman"))
 
     def _log_cmd_output(self, stdout: str, stderr: str):

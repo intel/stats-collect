@@ -362,7 +362,8 @@ class DeployBase(ClassHelpers.SimpleCloseContext):
     def close(self):
         """Uninitialize the object."""
 
-        ClassHelpers.close(self, close_attrs=("_spman", "_cpman"), unref_attrs=("_bpman",))
+        close_attrs = {"_spman": self._close_spman, "_cpman": self._close_cpman}
+        ClassHelpers.close(self, close_attrs=close_attrs, unref_attrs=("_bpman",))
 
     def _get_deployables(self, category) -> Iterator[str]:
         """
