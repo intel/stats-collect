@@ -102,8 +102,7 @@ class StatsConfig:
                     try:
                         self._validate_collectors(sutinfo["collectors"])
                     except Error as err:
-                        raise Error(f"invalid configuration for SUT '{sutname}':\n"
-                                    f"{err.indent(2)}") from None
+                        raise err.wrap(f"invalid configuration for SUT '{sutname}'") from None
                 else:
                     raise Error(f"invalid key '{key}' for SUT '{sutname}', valid keys are:\n"
                                 f"  '{', '.join(valid_keys)}'")
@@ -124,7 +123,7 @@ class StatsConfig:
         try:
             self._validate_suts(cfg["suts"])
         except Error as err:
-            raise Error(f"invalid configuration file at '{path}':\n{err.indent(2)}") from None
+            raise err.wrap(f"invalid configuration file at '{path}'") from None
 
     def _iterate_configs(self):
         """
