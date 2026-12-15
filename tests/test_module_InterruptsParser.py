@@ -274,6 +274,14 @@ CPU1
 1: 2
 Interrupted, exiting""",
     },
+
+    "Good input #6": {
+        "yield_cnt": 1,
+        "input": r"""Timestamp: 1234567890.1
+CPU1 CPU2
+# A comment.
+1: 1 3""",
+    },
 })
 
 def test_good_input():
