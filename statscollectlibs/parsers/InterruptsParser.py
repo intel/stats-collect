@@ -345,8 +345,7 @@ class InterruptsParser:
                 if line == "Interrupted, exiting":
                     # The helper prints this when interrupted via a signal.
                     break
-                raise type(err)(f"Failed to parse '/proc/interrupts' line '{line}':\n"
-                                f"{err.indent(2)}") from err
+                raise err.wrap(f"Failed to parse '/proc/interrupts' line '{line}'") from err
 
         if self._yielded_cnt == 0:
             if not self._dataset.get("timestamp"):
