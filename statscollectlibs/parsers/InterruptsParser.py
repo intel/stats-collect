@@ -505,7 +505,7 @@ class InterruptsParser:
             dataset2 = next(self._next(fobj))
         except StopIteration:
             raise Error("Failed to locate the last interrupts statistics snapshot in "
-                        f"'{self._path}") from None
+                        f"'{self._path}'") from None
 
         # Check if the last snapshot is cut.
         last_irqname1 = list(dataset1["irq_info"].keys())[-1]
@@ -532,6 +532,6 @@ class InterruptsParser:
             dataset2 = next(self._next(fobj))
         except StopIteration:
             raise Error(f"Failed to locate the last interrupts statistics snapshot in "
-                        f"'{self._path}") from None
+                        f"'{self._path}'") from None
 
         return dataset1, dataset2.copy()
