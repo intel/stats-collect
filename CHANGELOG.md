@@ -7,15 +7,21 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+### Added
+
+### Removed
+
+### Changed
+
+## [1.0.77] - 2026-12-15
+
+### Fixed
+
 - Fix several `/proc/interrupts` parser bugs.
 
 ### Added
 
 - Add a function for parsing a single `/proc/interrupts` snapshot.
-
-### Removed
-
-### Changed
 
 ## [1.0.76] - 2026-12-15
 
