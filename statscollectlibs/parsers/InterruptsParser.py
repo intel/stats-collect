@@ -31,7 +31,7 @@ from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Generator, Iterator, Sequence
+    from collections.abc import Generator, Iterator
     from typing import IO, Final, Literal, TypedDict, cast
 
     class IRQInfoTypedDict(TypedDict, total=False):
@@ -40,16 +40,21 @@ if typing.TYPE_CHECKING:
 
         Attributes:
             irq_num: The interrupt number or special name, such as "NMI".
-            chip_name: The interrupt chip name.
+            chip_name: The interrupt chip name. 'None' for special names.
             hwirq: The platform-specific HW interrupt information, on x86 it is the HW interrupt
-                   number and type.
-            action: The interrupt handler name.
+                   number and type. 'None' for special names.
+            action: The comma-separated interrupt handler names, such as "i8042, ehci_hcd:usb1".
+                    'None' for special names and for interrupts without handlers.
+            descr: The special name description, such as "Local timer interrupts" for "LOC".
+                   'None' for interrupt numbers and for special names without a description,
+                   such as "ERR".
         """
 
         irq_num: str
         chip_name: str | None
         hwirq: str | None
         action: str | None
+        descr: str | None
 
     class DataSetTypedDict(TypedDict, total=False):
         """
@@ -256,16 +261,22 @@ class InterruptsParser:
                 self._cpus = self._parse_header(line)
                 return
 
-            # The columns are: the IRQ name, the per-CPU counts, the chip name, the HW IRQ, and the
-            # action. The action may contain spaces (e.g., "PCIe PME, pciehp"), so limit the number
-            # of splits to keep it in one piece.
-            elts = line.split(maxsplit=len(self._cpus) + 3)
-
             # Drop the trailing ":" symbol.
-            irq_name = elts[0][:-1]
+            irq_num = line.split(maxsplit=1)[0][:-1]
+            is_special = not Trivial.is_int(irq_num)
 
-            if Trivial.is_int(irq_name):
-                irq_name = f"IRQ{irq_name}"
+            if is_special:
+                # Special names, such as "LOC", have a description column instead of the chip
+                # name, HW IRQ, and action columns.
+                irq_name = irq_num
+                ncols = 1
+            else:
+                irq_name = f"IRQ{irq_num}"
+                ncols = 3
+
+            # The description and the action may contain spaces (e.g., "PCIe PME, pciehp"), so
+            # limit the number of splits to keep the last column in one piece.
+            elts = line.split(maxsplit=len(self._cpus) + ncols)
 
             irq_counts = []
             for cpu, irq_cnt in zip(self._cpus, elts[1:]):
@@ -285,20 +296,22 @@ class InterruptsParser:
                     self._cpu2irqs[cpu] = {}
                 self._cpu2irqs[cpu][irq_name] = irqcnt
 
-            irq_num = elts[0][:-1]
-            irq_infos: list[str | None] = [irq_num]
-            for val in elts[len(self._cpus) + 1:]:
-                irq_infos.append(val)
+            irq_info: IRQInfoTypedDict = {"irq_num": irq_num, "chip_name": None, "hwirq": None,
+                                          "action": None, "descr": None}
+            cols = elts[len(self._cpus) + 1:]
 
-            # Sometimes one or more of the last 3 columns are missing. Pad the list with 'None's.
-            keys: Sequence[Literal["irq_num", "chip_name", "hwirq", "action"]] = \
-                                                        ("irq_num", "chip_name", "hwirq", "action")
-            for _ in range(len(keys) - len(irq_infos)):
-                irq_infos.append(None)
+            if is_special:
+                # Some special names, such as "ERR", have no description.
+                if cols:
+                    irq_info["descr"] = cols[0]
+            else:
+                # Some of the columns may be missing, such as the action of an IRQ without handlers.
+                keys: tuple[Literal["chip_name", "hwirq", "action"], ...] = \
+                                                                    ("chip_name", "hwirq", "action")
+                for key, val in zip(keys, cols):
+                    irq_info[key] = val
 
-            self._irq_info[irq_name] = {}
-            for key, _val in zip(keys, irq_infos):
-                self._irq_info[irq_name][key] = _val
+            self._irq_info[irq_name] = irq_info
 
     def _next(self, lines: Iterator[str] | IO[str]) -> Generator[DataSetTypedDict, None, None]:
         """

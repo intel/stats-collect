@@ -110,6 +110,7 @@ def test_complete_files():
                 assert "chip_name" in info, f"Missing 'chip_name' for '{name}'"
                 assert "hwirq" in info, f"Missing 'hwirq' for '{name}'"
                 assert "action" in info, f"Missing 'action' for '{name}'"
+                assert "descr" in info, f"Missing 'descr' for '{name}'"
 
 # A '/proc/interrupts' snapshot, as read from the file.
 _SNAPSHOT: Final = """\
@@ -141,17 +142,20 @@ def test_snapshot():
                     "TLB": 233, "ERR": 3}}
     assert dataset["cpu2irqs"] == cpu2irqs, f"Bad 'cpu2irqs': {dataset['cpu2irqs']}"
 
+    special: dict[str, str | None] = {"chip_name": None, "hwirq": None, "action": None}
     irq_info = {
         "IRQ12": {"irq_num": "12", "chip_name": "IO-APIC", "hwirq": "12-edge",
-                  "action": "i8042, ehci_hcd:usb1"},
+                  "action": "i8042, ehci_hcd:usb1", "descr": None},
         "IRQ25": {"irq_num": "25", "chip_name": "PCI-MSIX-0000:00:02.0", "hwirq": "1-edge",
-                  "action": "virtio1-req.0"},
+                  "action": "virtio1-req.0", "descr": None},
         "IRQ26": {"irq_num": "26", "chip_name": "PCI-MSIX-0000:00:03.0", "hwirq": "0-edge",
-                  "action": None},
+                  "action": None, "descr": None},
+        "NMI": {"irq_num": "NMI", **special, "descr": "Non-maskable interrupts"},
+        "LOC": {"irq_num": "LOC", **special, "descr": "Local timer interrupts"},
+        "TLB": {"irq_num": "TLB", **special, "descr": "TLB shootdowns"},
+        "ERR": {"irq_num": "ERR", **special, "descr": None},
     }
-    for name, info in irq_info.items():
-        assert dataset["irq_info"][name] == info, \
-               f"Bad 'irq_info' for '{name}': {dataset['irq_info'][name]}, expected {info}"
+    assert dataset["irq_info"] == irq_info, f"Bad 'irq_info': {dataset['irq_info']}"
 
 _BAD_INPUT: dict[str, str] = {
     "Too short input #1": "Timestamp: 1234567890",
