@@ -351,8 +351,8 @@ class InterruptsParser:
                 # just yield it.
                 yield self._dataset
             else:
-                last_irqname = list(self._last_yielded_dataset["irq_info"])[-1]
-                if list(self._irq_info)[-1] == last_irqname:
+                last_irqname = next(reversed(self._last_yielded_dataset["irq_info"]), None)
+                if next(reversed(self._irq_info), None) == last_irqname:
                     yield self._dataset
 
     def next(self) -> Generator[DataSetTypedDict, None, None]:
@@ -508,8 +508,8 @@ class InterruptsParser:
                         f"'{self._path}'") from None
 
         # Check if the last snapshot is cut.
-        last_irqname1 = list(dataset1["irq_info"].keys())[-1]
-        last_irqname2 = list(dataset2["irq_info"].keys())[-1]
+        last_irqname1 = next(reversed(dataset1["irq_info"]))
+        last_irqname2 = next(reversed(dataset2["irq_info"]))
 
         if last_irqname1 == last_irqname2:
             return dataset1, dataset2.copy()
