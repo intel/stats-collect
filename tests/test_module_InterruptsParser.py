@@ -328,6 +328,14 @@ def test_missing_file(tmp_path: Path):
     with pytest.raises(Error, match="Failed to open"):
         parser.get_first_and_last()
 
+def test_first_and_last_lines():
+    """Test that 'get_first_and_last()' fails when the parser reads lines, not a file."""
+
+    parser = InterruptsParser.InterruptsParser(lines=iter(["Timestamp: 1.0"]))
+
+    with pytest.raises(Error, match="Cannot get first and last snapshots from an iterator"):
+        parser.get_first_and_last()
+
 # TODO: Remove this test in 2027 when old 'timestamp:' format support is dropped.
 def test_old_timestamp_format():
     """
