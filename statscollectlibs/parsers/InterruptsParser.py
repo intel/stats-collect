@@ -566,6 +566,14 @@ def parse_snapshot(text: str) -> DataSetTypedDict:
 
     Raises:
         ErrorBadFormat: The text is not a single '/proc/interrupts' snapshot.
+
+    Notes:
+        - The text must begin with the "CPU0 CPU1 ..." header line. Anything before it, even an
+          empty line, causes an error.
+        - Incomplete text is not detected. For example, if the text ends with "25:  4210" instead
+          of "25:  4210  3971 ...", the result has count 4210 on every CPU.
+        - Comment lines and an "Interrupted, exiting" line are not detected. Comment lines are
+          skipped, and the parsing stops at "Interrupted, exiting".
     """
 
     lines = text.splitlines()
