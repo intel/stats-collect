@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import typing
+from types import MappingProxyType
 
 import pytest
 from pepclibs.helperlibs import Trivial
@@ -165,7 +166,7 @@ def test_snapshot_bad_input():
         with pytest.raises(ErrorBadFormat, match=match):
             InterruptsParser.parse_snapshot(bad_input)
 
-_BAD_INPUT: dict[str, str] = {
+_BAD_INPUT: Final = MappingProxyType({
     "Too short input #1": "Timestamp: 1234567890",
 
     "Too short input #2": "Timestamp: 1234567890\nCPU1 CPU2",
@@ -193,7 +194,7 @@ CPU1 CPU2
     "No interrupt counts": r"""Timestamp: 1234567890.1
 CPU1 CPU2
 LOC:""",
-}
+})
 
 def test_bad_input():
     """
@@ -210,7 +211,7 @@ def test_bad_input():
 
         assert False, f"Did not get 'ErrorBadFormat' with the following bad input: '{name}'"
 
-_GOOD_INPUT: dict[str, _GoodInputEntry] = {
+_GOOD_INPUT: Final[MappingProxyType[str, _GoodInputEntry]] = MappingProxyType({
     "Good input #1": {
         "yield_cnt": 1,
         "input": r"""Timestamp: 1234567890.1
@@ -255,7 +256,7 @@ CPU1
 1: 2
 Interrupted, exiting""",
     },
-}
+})
 
 def test_good_input():
     """
