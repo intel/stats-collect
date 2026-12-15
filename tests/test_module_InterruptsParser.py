@@ -177,9 +177,9 @@ def test_snapshot_bad_input():
             InterruptsParser.parse_snapshot(bad_input)
 
 _BAD_INPUT: Final = MappingProxyType({
-    "Too short input #1": "Timestamp: 1234567890",
+    "Too short input #1": "Timestamp: 1234567890.1",
 
-    "Too short input #2": "Timestamp: 1234567890\nCPU1 CPU2",
+    "Too short input #2": "Timestamp: 1234567890.1\nCPU1 CPU2",
 
     "Too short input #3": """Timestamp: 1234567890.1
 CPU1 CPU2
