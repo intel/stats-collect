@@ -125,11 +125,11 @@ class InterruptsParser:
         Args:
             line: The line to parse.
 
-        Raises:
-            ErrorBadFormat: Bad header format.
-
         Returns:
             The CPU numbers.
+
+        Raises:
+            ErrorBadFormat: Bad header format.
         """
 
         cpus = []
@@ -153,11 +153,11 @@ class InterruptsParser:
         Args:
             lines: The lines to probe.
 
-        Raises:
-            ErrorBadFormat: The input data is not raw interrupt statistics data.
-
         Returns:
             True if the input data looks like raw interrupt statistics data.
+
+        Raises:
+            ErrorBadFormat: The input data is not raw interrupt statistics data.
         """
 
         if self._probe_exception_msg is not None:
