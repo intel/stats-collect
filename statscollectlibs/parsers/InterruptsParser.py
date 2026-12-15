@@ -44,7 +44,7 @@ if typing.TYPE_CHECKING:
 
     class DataSetTypedDict(TypedDict, total=False):
         """
-        The data set dictionary type yielded by the '_InterruptsParser' parser.
+        The data set dictionary type yielded by the 'InterruptsParser' parser.
 
         Attributes:
             timestamp: Time since epoch when the '/proc/interrupts' snapshot was taken.
@@ -129,7 +129,7 @@ class InterruptsParser:
             ErrorBadFormat: Bad header format.
 
         Returns:
-            The header elements.
+            The CPU numbers.
         """
 
         cpus = []
@@ -186,9 +186,7 @@ class InterruptsParser:
         return True
 
     def _finalise_dataset(self):
-        """
-        Compose the final dataset from the parsed data in 'self._datadict'.
-        """
+        """Compose the final dataset from the parsed data in '_cpu2irqs' and '_irq_info'."""
 
         if not self._cpu2irqs:
             raise Error("BUG: No CPUs found in the interrupts statistics")
