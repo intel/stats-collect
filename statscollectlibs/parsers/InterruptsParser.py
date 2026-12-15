@@ -113,7 +113,7 @@ class InterruptsParser:
         self._lines = lines
 
         # Reject lines with fewer per-CPU counts than CPUs, instead of copying the last count to the
-        # missing CPUs. A special name with one count, such as "ERR", is not a truncated line.
+        # missing CPUs.
         self._reject_truncated = False
 
         # These are initialized in '_next()'. Just type hints here.
@@ -288,6 +288,7 @@ class InterruptsParser:
                 raise ErrorBadFormat(f"No interrupt counts for '{irq_name}'")
 
             if len(irq_counts) != len(self._cpus):
+                # A special name with one count, such as "ERR", is not a truncated line.
                 if self._reject_truncated and (not is_special or len(irq_counts) != 1):
                     raise ErrorBadFormat(f"Truncated line: Expected {len(self._cpus)} counts for "
                                          f"'{irq_name}', got {len(irq_counts)}")
