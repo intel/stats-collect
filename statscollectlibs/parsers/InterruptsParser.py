@@ -13,6 +13,10 @@ Public classes overview.
 
     - 'InterruptsParser' - parser for raw interrupts statistics.
 
+Public functions overview.
+
+    - 'parse_snapshot()' - parse a single '/proc/interrupts' snapshot.
+
 Public types overview.
 
     - 'IRQInfoTypedDict' - the IRQ information dictionary type.
@@ -560,3 +564,42 @@ class InterruptsParser:
                 _, dataset2 = self._parse_last_snapshot(fobj, max_pos=pos)
 
         return dataset1, dataset2.copy()
+
+def parse_snapshot(text: str) -> DataSetTypedDict:
+    """
+    Parse a single '/proc/interrupts' snapshot.
+
+    Args:
+        text: The '/proc/interrupts' file contents.
+
+    Returns:
+        The parsed snapshot. The dataset has no 'timestamp' key.
+
+    Raises:
+        ErrorBadFormat: The text is not a single '/proc/interrupts' snapshot.
+    """
+
+    lines = text.splitlines()
+    headers_cnt = 0
+    for line in lines:
+        line = line.strip()
+        if _TIMESTAMP_REGEX.match(line):
+            raise ErrorBadFormat(f"Unexpected timestamp line in a '/proc/interrupts' snapshot: "
+                                 f"{line}")
+        if line.startswith("CPU"):
+            headers_cnt += 1
+
+    if headers_cnt != 1:
+        raise ErrorBadFormat(f"Expected 1 header line in a '/proc/interrupts' snapshot, found "
+                             f"{headers_cnt}")
+
+    # 'InterruptsParser' requires a non-zero timestamp line before each snapshot. Add a fake one and
+    # drop it from the result.
+    lines.insert(0, "Timestamp: 1.0")
+    parser = InterruptsParser(lines=iter(lines))
+
+    for dataset in parser.next():
+        del dataset["timestamp"]
+        return dataset
+
+    raise Error("BUG: 'InterruptsParser' yielded no datasets")

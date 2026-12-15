@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import typing
 
+import pytest
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import ErrorBadFormat
 
@@ -126,15 +127,12 @@ ERR:          3
 
 def test_snapshot():
     """
-    Test that 'InterruptsParser' parses the per-CPU counts and the IRQ information of a
+    Test that 'parse_snapshot()' parses the per-CPU counts and the IRQ information of a
     '/proc/interrupts' snapshot.
     """
 
-    lines = iter(f"Timestamp: 1.0\n{_SNAPSHOT}".splitlines())
-    parser = InterruptsParser.InterruptsParser(lines=lines)
-    datasets = list(parser.next())
-    assert len(datasets) == 1, f"Expected 1 dataset, got {len(datasets)}"
-    dataset = datasets[0]
+    dataset = InterruptsParser.parse_snapshot(_SNAPSHOT)
+    assert "timestamp" not in dataset, f"Unexpected 'timestamp' in the dataset: {dataset}"
 
     cpu2irqs = {0: {"IRQ12": 144, "IRQ25": 4210, "IRQ26": 0, "NMI": 0, "LOC": 52011,
                     "TLB": 120, "ERR": 3},
@@ -156,6 +154,16 @@ def test_snapshot():
         "ERR": {"irq_num": "ERR", **special, "descr": None},
     }
     assert dataset["irq_info"] == irq_info, f"Bad 'irq_info': {dataset['irq_info']}"
+
+def test_snapshot_bad_input():
+    """Test that 'parse_snapshot()' fails with input that is not a single snapshot."""
+
+    bad_inputs = (("", "found 0"),
+                  (f"Timestamp: 1234567890.1\n{_SNAPSHOT}", "Unexpected timestamp line"),
+                  (f"{_SNAPSHOT}{_SNAPSHOT}", "found 2"))
+    for bad_input, match in bad_inputs:
+        with pytest.raises(ErrorBadFormat, match=match):
+            InterruptsParser.parse_snapshot(bad_input)
 
 _BAD_INPUT: dict[str, str] = {
     "Too short input #1": "Timestamp: 1234567890",
