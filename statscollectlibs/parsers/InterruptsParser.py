@@ -112,6 +112,10 @@ class InterruptsParser:
         self._path = path
         self._lines = lines
 
+        # Reject lines with fewer per-CPU counts than CPUs, instead of copying the last count to the
+        # missing CPUs. A special name with one count, such as "ERR", is not a truncated line.
+        self._reject_truncated = False
+
         # These are initialized in '_next()'. Just type hints here.
         self._timestamp: float
         self._dataset: DataSetTypedDict
@@ -284,6 +288,10 @@ class InterruptsParser:
                 raise ErrorBadFormat(f"No interrupt counts for '{irq_name}'")
 
             if len(irq_counts) != len(self._cpus):
+                if self._reject_truncated and (not is_special or len(irq_counts) != 1):
+                    raise ErrorBadFormat(f"Truncated line: Expected {len(self._cpus)} counts for "
+                                         f"'{irq_name}', got {len(irq_counts)}")
+
                 # There are special lines like "MIS" and "ERR", which count various sorts of
                 # errors, and they do not have per-CPU counters. Extend the list with the same
                 # counter value.
@@ -554,6 +562,19 @@ class InterruptsParser:
 
         return dataset1, dataset2.copy()
 
+class _SnapshotParser(InterruptsParser):
+    """Parser for a single '/proc/interrupts' snapshot that rejects truncated lines."""
+
+    def __init__(self, path: Path | None = None, lines: Iterator[str] | IO[str] | None = None):
+        """
+        Initialize a class instance. The arguments are the same as in
+        'InterruptsParser.__init__()'.
+        """
+
+        super().__init__(path=path, lines=lines)
+
+        self._reject_truncated = True
+
 def parse_snapshot(text: str) -> DataSetTypedDict:
     """
     Parse a single '/proc/interrupts' snapshot.
@@ -570,8 +591,12 @@ def parse_snapshot(text: str) -> DataSetTypedDict:
     Notes:
         - The text must begin with the "CPU0 CPU1 ..." header line. Anything before it, even an
           empty line, causes an error.
-        - Incomplete text is not detected. For example, if the text ends with "25:  4210" instead
-          of "25:  4210  3971 ...", the result has count 4210 on every CPU.
+        - A line with fewer per-CPU counts than CPUs, such as "25:  4210" instead of
+          "25:  4210  3971 ...", is rejected as truncated.
+        - A cut that leaves a count for every CPU is not detected. For example, text cut after a
+          complete line misses the interrupts after the cut, and "25:  4210  39" instead of
+          "25:  4210  3971" gives a wrong CPU1 count. A special name cut to one count is not
+          detected either, it looks like "ERR".
         - Comment lines and an "Interrupted, exiting" line are not detected. Comment lines are
           skipped, and the parsing stops at "Interrupted, exiting".
     """
@@ -593,7 +618,7 @@ def parse_snapshot(text: str) -> DataSetTypedDict:
     # 'InterruptsParser' requires a timestamp line before each snapshot. Add a fake one and drop it
     # from the result.
     lines.insert(0, "Timestamp: 1.0")
-    parser = InterruptsParser(lines=iter(lines))
+    parser = _SnapshotParser(lines=iter(lines))
 
     for dataset in parser.next():
         del dataset["timestamp"]

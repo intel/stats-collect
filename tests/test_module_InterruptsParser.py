@@ -172,7 +172,9 @@ def test_snapshot_bad_input():
 
     bad_inputs = (("", "found 0"),
                   (f"Timestamp: 1234567890.1\n{_SNAPSHOT}", "Unexpected timestamp line"),
-                  (f"{_SNAPSHOT}{_SNAPSHOT}", "found 2"))
+                  (f"{_SNAPSHOT}{_SNAPSHOT}", "found 2"),
+                  ("CPU0 CPU1\n 25:  4210", "Expected 2 counts for 'IRQ25', got 1"),
+                  ("CPU0 CPU1 CPU2\nLOC:  5  6", "Expected 3 counts for 'LOC', got 2"))
     for bad_input, match in bad_inputs:
         with pytest.raises(ErrorBadFormat, match=match):
             InterruptsParser.parse_snapshot(bad_input)
