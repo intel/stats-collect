@@ -20,6 +20,7 @@ from statscollectlibs.parsers import InterruptsParser
 from tests import _Common
 
 if typing.TYPE_CHECKING:
+    from pathlib import Path
     from typing import Final, TypedDict
 
     class _GoodInputEntry(TypedDict):
@@ -314,6 +315,18 @@ def test_bad_init_args():
 
     with pytest.raises(Error, match="Please provide a Path object"):
         InterruptsParser.InterruptsParser(path=str(path))  # type: ignore[arg-type]
+
+def test_missing_file(tmp_path: Path):
+    """Test that 'InterruptsParser' fails with a missing input file."""
+
+    parser = InterruptsParser.InterruptsParser(path=tmp_path / "missing.raw.txt")
+
+    with pytest.raises(Error, match="Failed to open"):
+        for _ in parser.next():
+            pass
+
+    with pytest.raises(Error, match="Failed to open"):
+        parser.get_first_and_last()
 
 # TODO: Remove this test in 2027 when old 'timestamp:' format support is dropped.
 def test_old_timestamp_format():
