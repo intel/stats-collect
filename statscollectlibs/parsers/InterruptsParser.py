@@ -204,8 +204,7 @@ class InterruptsParser:
             line: The line to parse.
 
         Yields:
-            DataSetTypedDict: A dataset dictionary containing the parsed '/proc/interrupts'
-            snapshot.
+            A dataset dictionary containing the parsed '/proc/interrupts' snapshot.
         """
 
         timestamp = self._parse_timestamp(line)
@@ -293,8 +292,7 @@ class InterruptsParser:
             lines: The lines to parse.
 
         Yields:
-            DataSetTypedDict: A dataset dictionary containing the parsed '/proc/interrupts'
-                              snapshot.
+            A dataset dictionary containing the parsed '/proc/interrupts' snapshot.
 
         Raises:
             ErrorBadFormat: The input data is not raw interrupt statistics data.
@@ -359,7 +357,7 @@ class InterruptsParser:
         statistics at a time.
 
         Yields:
-            Datasets of type 'DataSetTypedDict' containing the parsed '/proc/interrupts' snapshot.
+            A dataset dictionary containing the parsed '/proc/interrupts' snapshot.
         """
 
         opened = False
