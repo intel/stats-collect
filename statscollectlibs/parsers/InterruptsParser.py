@@ -87,7 +87,6 @@ class InterruptsParser:
 
     Public methods overview.
 
-    - 'probe()' - check if the input data looks like raw interrupts statistics.
     - 'next()' - yield the parsed '/proc/interrupts' snapshots one at a time.
     - 'get_first_and_last()' - return the first and last parsed '/proc/interrupts' snapshots.
     """
@@ -114,7 +113,6 @@ class InterruptsParser:
         self._lines = lines
 
         # These are initialized in '_next()'. Just type hints here.
-        self._probe_exception_msg: str | None
         self._timestamp: float
         self._dataset: DataSetTypedDict
         self._last_yielded_dataset: DataSetTypedDict
@@ -170,7 +168,7 @@ class InterruptsParser:
 
         return cpus
 
-    def probe(self, lines: Iterator[str] | IO[str]) -> bool:
+    def _probe(self, lines: Iterator[str] | IO[str]) -> bool:
         """
         Check if the input data looks like raw interrupts statistics.
 
@@ -184,22 +182,17 @@ class InterruptsParser:
             ErrorBadFormat: The input data is not raw interrupt statistics data.
         """
 
-        if self._probe_exception_msg is not None:
-            raise ErrorBadFormat(self._probe_exception_msg)
-
         try:
             line1 = next(lines)
             line2 = next(lines)
         except StopIteration:
-            self._probe_exception_msg = "Too short input (less than 2 lines)"
-            raise ErrorBadFormat(self._probe_exception_msg) from None
+            raise ErrorBadFormat("Too short input (less than 2 lines)") from None
 
         # The very first line must be a timestamp.
         timestamp = self._parse_timestamp(line1)
         if timestamp is None:
-            self._probe_exception_msg = "Not '/proc/interrupts' data: Expected timestamp at the " \
-                                        "first line"
-            raise ErrorBadFormat(self._probe_exception_msg)
+            raise ErrorBadFormat("Not '/proc/interrupts' data: Expected timestamp at the first "
+                                 "line")
 
         self._timestamp = timestamp
 
@@ -334,7 +327,6 @@ class InterruptsParser:
             ErrorBadFormat: The input data is not raw interrupt statistics data.
         """
 
-        self._probe_exception_msg = None
         self._timestamp = 0.0
         self._dataset = {}
         self._cpu2irqs = {}
@@ -344,7 +336,7 @@ class InterruptsParser:
         self._last_yielded_dataset = {}
         self._yielded_cnt = 0
 
-        self.probe(lines)
+        self._probe(lines)
 
         if len(self._cpus) == 0:
             raise ErrorBadFormat("No CPUs found in the '/proc/interrupts' header")
