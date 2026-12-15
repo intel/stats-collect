@@ -478,7 +478,11 @@ class InterruptsParser:
             raise Error("Cannot get first and last snapshots from an iterator, please provide the "
                         "file path instead")
 
-        dataset1 = next(self.next())
+        for dataset1 in self.next():
+            break
+        else:
+            raise Error("BUG: 'next()' yielded no datasets")
+
         dataset1 = dataset1.copy()
 
         try:
@@ -501,11 +505,11 @@ class InterruptsParser:
             raise Error(f"Cannot set file position to {pos} for file "
                         f"'{self._path}':\n{errmsg}") from err
 
-        try:
-            dataset2 = next(self._next(fobj))
-        except StopIteration:
-            raise Error("Failed to locate the last interrupts statistics snapshot in "
-                        f"'{self._path}'") from None
+        for dataset2 in self._next(fobj):
+            break
+        else:
+            raise Error(f"Failed to locate the last interrupts statistics snapshot in "
+                        f"'{self._path}'")
 
         # Check if the last snapshot is cut.
         last_irqname1 = next(reversed(dataset1["irq_info"]))
@@ -528,10 +532,10 @@ class InterruptsParser:
             raise Error(f"Cannot set file position to {pos} for file "
                         f"'{self._path}':\n{errmsg}") from err
 
-        try:
-            dataset2 = next(self._next(fobj))
-        except StopIteration:
+        for dataset2 in self._next(fobj):
+            break
+        else:
             raise Error(f"Failed to locate the last interrupts statistics snapshot in "
-                        f"'{self._path}'") from None
+                        f"'{self._path}'")
 
         return dataset1, dataset2.copy()
