@@ -283,6 +283,13 @@ CPU1 CPU2
 # A comment.
 1: 1 3""",
     },
+
+    "Good input #7": {
+        "yield_cnt": 1,
+        "input": r"""Timestamp: 0.0
+CPU1 CPU2
+1: 1 3""",
+    },
 })
 
 def test_good_input():

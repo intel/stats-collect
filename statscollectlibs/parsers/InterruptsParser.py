@@ -360,11 +360,8 @@ class InterruptsParser:
                     break
                 raise err.wrap(f"Failed to parse '/proc/interrupts' line '{line}'") from err
 
-        if self._yielded_cnt == 0:
-            if not self._dataset.get("timestamp"):
-                raise ErrorBadFormat("No 'Timestamp:' lines found")
-            if not self._cpu2irqs:
-                raise ErrorBadFormat("No '/proc/interrupts' snapshots found")
+        if self._yielded_cnt == 0 and not self._cpu2irqs:
+            raise ErrorBadFormat("No '/proc/interrupts' snapshots found")
 
         if self._cpu2irqs:
             self._finalise_dataset()
@@ -585,8 +582,8 @@ def parse_snapshot(text: str) -> DataSetTypedDict:
         raise ErrorBadFormat(f"Expected 1 header line in a '/proc/interrupts' snapshot, found "
                              f"{headers_cnt}")
 
-    # 'InterruptsParser' requires a non-zero timestamp line before each snapshot. Add a fake one and
-    # drop it from the result.
+    # 'InterruptsParser' requires a timestamp line before each snapshot. Add a fake one and drop it
+    # from the result.
     lines.insert(0, "Timestamp: 1.0")
     parser = InterruptsParser(lines=iter(lines))
 
