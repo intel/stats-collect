@@ -18,7 +18,7 @@ from statscollectlibs.parsers import InterruptsParser
 from tests import _Common
 
 if typing.TYPE_CHECKING:
-    from typing import TypedDict
+    from typing import Final, TypedDict
 
     class _GoodInputEntry(TypedDict):
         yield_cnt: int
@@ -110,6 +110,48 @@ def test_complete_files():
                 assert "chip_name" in info, f"Missing 'chip_name' for '{name}'"
                 assert "hwirq" in info, f"Missing 'hwirq' for '{name}'"
                 assert "action" in info, f"Missing 'action' for '{name}'"
+
+# A '/proc/interrupts' snapshot, as read from the file.
+_SNAPSHOT: Final = """\
+           CPU0       CPU1
+ 12:        144          7   IO-APIC  12-edge      i8042, ehci_hcd:usb1
+ 25:       4210       3971  PCI-MSIX-0000:00:02.0   1-edge      virtio1-req.0
+ 26:          0          0  PCI-MSIX-0000:00:03.0   0-edge
+NMI:          0          0   Non-maskable interrupts
+LOC:      52011      48734   Local timer interrupts
+TLB:        120        233   TLB shootdowns
+ERR:          3
+"""
+
+def test_snapshot():
+    """
+    Test that 'InterruptsParser' parses the per-CPU counts and the IRQ information of a
+    '/proc/interrupts' snapshot.
+    """
+
+    lines = iter(f"Timestamp: 1.0\n{_SNAPSHOT}".splitlines())
+    parser = InterruptsParser.InterruptsParser(lines=lines)
+    datasets = list(parser.next())
+    assert len(datasets) == 1, f"Expected 1 dataset, got {len(datasets)}"
+    dataset = datasets[0]
+
+    cpu2irqs = {0: {"IRQ12": 144, "IRQ25": 4210, "IRQ26": 0, "NMI": 0, "LOC": 52011,
+                    "TLB": 120, "ERR": 3},
+                1: {"IRQ12": 7, "IRQ25": 3971, "IRQ26": 0, "NMI": 0, "LOC": 48734,
+                    "TLB": 233, "ERR": 3}}
+    assert dataset["cpu2irqs"] == cpu2irqs, f"Bad 'cpu2irqs': {dataset['cpu2irqs']}"
+
+    irq_info = {
+        "IRQ12": {"irq_num": "12", "chip_name": "IO-APIC", "hwirq": "12-edge",
+                  "action": "i8042, ehci_hcd:usb1"},
+        "IRQ25": {"irq_num": "25", "chip_name": "PCI-MSIX-0000:00:02.0", "hwirq": "1-edge",
+                  "action": "virtio1-req.0"},
+        "IRQ26": {"irq_num": "26", "chip_name": "PCI-MSIX-0000:00:03.0", "hwirq": "0-edge",
+                  "action": None},
+    }
+    for name, info in irq_info.items():
+        assert dataset["irq_info"][name] == info, \
+               f"Bad 'irq_info' for '{name}': {dataset['irq_info'][name]}, expected {info}"
 
 _BAD_INPUT: dict[str, str] = {
     "Too short input #1": "Timestamp: 1234567890",

@@ -256,9 +256,10 @@ class InterruptsParser:
                 self._cpus = self._parse_header(line)
                 return
 
-            # The last "Actions" column may contain spaces. Limiting the splits to the number of
-            # columns ensures the "Actions" column is not split.
-            elts = line.split(maxsplit=len(self._cpus) + 3 - 1)
+            # The columns are: the IRQ name, the per-CPU counts, the chip name, the HW IRQ, and the
+            # action. The action may contain spaces (e.g., "PCIe PME, pciehp"), so limit the number
+            # of splits to keep it in one piece.
+            elts = line.split(maxsplit=len(self._cpus) + 3)
 
             # Drop the trailing ":" symbol.
             irq_name = elts[0][:-1]
