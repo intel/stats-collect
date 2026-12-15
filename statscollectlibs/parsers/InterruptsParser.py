@@ -69,7 +69,7 @@ if typing.TYPE_CHECKING:
 
 # Regular expression to match timestamp lines in the input data.
 # TODO: Remove 'timestamp' support in 2027.
-_TIMESTAMP_REGEX: Final[re.Pattern] = re.compile(r"^[Tt]imestamp: (\d+\.\d+)$")
+_TIMESTAMP_REGEX: Final = re.compile(r"^[Tt]imestamp: (\d+\.\d+)$")
 
 class InterruptsParser:
     """
