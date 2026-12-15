@@ -83,9 +83,8 @@ class InterruptsParser:
         if not path and not lines:
             raise Error("Please specify either 'path' or 'lines'")
 
-        if path:
-            if not isinstance(path, Path):
-                raise Error("Please provide a Path object for 'path'")
+        if path and not isinstance(path, Path):
+            raise Error("Please provide a Path object for 'path'")
 
         self._path = path
         self._lines = lines
