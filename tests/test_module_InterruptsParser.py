@@ -204,6 +204,14 @@ CPU1 CPU2
     "No interrupt counts": r"""Timestamp: 1234567890.1
 CPU1 CPU2
 LOC:""",
+
+    "Bad header element": r"""Timestamp: 1234567890.1
+CPU1 XPU2
+1: 1 1""",
+
+    "Empty header": r"""Timestamp: 1234567890.1
+
+1: 1 1""",
 })
 
 def test_bad_input():
