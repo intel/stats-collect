@@ -120,7 +120,7 @@ class InterruptsParser:
 
     def _parse_header(self, line: str) -> list[int]:
         """
-        Parse the header line of the "/proc/interrupts" table - it contains the CPU numbers.
+        Parse the header line of the "/proc/interrupts" table, which contains the CPU numbers.
 
         Args:
             line: The line to parse.
