@@ -22,7 +22,8 @@ from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Final, Generator, Iterator, Literal, Pattern, Sequence, TypedDict, cast
+    from collections.abc import Generator, Iterator, Sequence
+    from typing import IO, Final, Literal, TypedDict, cast
 
     class IRQInfoTypedDict(TypedDict, total=False):
         """
@@ -59,7 +60,7 @@ if typing.TYPE_CHECKING:
 
 # Regular expression to match timestamp lines in the input data.
 # TODO: Remove 'timestamp' support in 2027.
-_TIMESTAMP_REGEX: Final[Pattern] = re.compile(r"^[Tt]imestamp: (\d+\.\d+)$")
+_TIMESTAMP_REGEX: Final[re.Pattern] = re.compile(r"^[Tt]imestamp: (\d+\.\d+)$")
 
 class InterruptsParser:
     """
