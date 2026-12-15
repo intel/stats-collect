@@ -519,17 +519,17 @@ class InterruptsParser:
         dataset1 = dataset1.copy()
 
         try:
-            # pylint: disable=consider-using-with
             fobj = open(self._path, "r", encoding="utf-8")
         except OSError as err:
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to open '{self._path}':\n{errmsg}") from err
 
-        pos, dataset2 = self._parse_last_snapshot(fobj)
+        with fobj:
+            pos, dataset2 = self._parse_last_snapshot(fobj)
 
-        # The last snapshot is cut if its last IRQ differs from the last IRQ of the first snapshot.
-        # Use the second to last snapshot in this case.
-        if next(reversed(dataset1["irq_info"])) != next(reversed(dataset2["irq_info"])):
-            _, dataset2 = self._parse_last_snapshot(fobj, max_pos=pos)
+            # The last snapshot is cut if its last IRQ differs from the last IRQ of the first
+            # snapshot. Use the second to last snapshot in this case.
+            if next(reversed(dataset1["irq_info"])) != next(reversed(dataset2["irq_info"])):
+                _, dataset2 = self._parse_last_snapshot(fobj, max_pos=pos)
 
         return dataset1, dataset2.copy()
