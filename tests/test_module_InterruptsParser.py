@@ -92,7 +92,12 @@ def test_complete_files():
             continue
 
         parser = InterruptsParser.InterruptsParser(path=test_file)
+        first_snapshot = last_snapshot = None
         for data_set in parser.next():
+            if first_snapshot is None:
+                first_snapshot = data_set
+            last_snapshot = data_set
+
             assert "timestamp" in data_set
             assert "cpu2irqs" in data_set
             assert "irq_info" in data_set
@@ -113,6 +118,11 @@ def test_complete_files():
                 assert "hwirq" in info, f"Missing 'hwirq' for '{name}'"
                 assert "action" in info, f"Missing 'action' for '{name}'"
                 assert "descr" in info, f"Missing 'descr' for '{name}'"
+
+        first_and_last = parser.get_first_and_last()
+        assert first_and_last == (first_snapshot, last_snapshot), \
+               f"{test_file}: 'get_first_and_last()' returned other snapshots than the first and " \
+               f"last ones 'next()' yielded"
 
 # A '/proc/interrupts' snapshot, as read from the file.
 _SNAPSHOT: Final = """\
