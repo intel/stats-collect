@@ -181,6 +181,10 @@ CPU-1 CPU2
     "Bad interrupts count value": r"""Timestamp: 1234567890.1
 CPU1 CPU2
 1: x""",
+
+    "No interrupt counts": r"""Timestamp: 1234567890.1
+CPU1 CPU2
+LOC:""",
 }
 
 def test_bad_input():

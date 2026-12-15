@@ -283,6 +283,9 @@ class InterruptsParser:
                 cnt = Trivial.str_to_int(irq_cnt, what=f"{irq_name} count for CPU{cpu}")
                 irq_counts.append(cnt)
 
+            if not irq_counts:
+                raise ErrorBadFormat(f"No interrupt counts for '{irq_name}'")
+
             if len(irq_counts) != len(self._cpus):
                 # There are special lines like "MIS" and "ERR", which count various sorts of
                 # errors, and they do not have per-CPU counters. Extend the list with the same
