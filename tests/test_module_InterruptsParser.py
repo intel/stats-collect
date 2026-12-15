@@ -10,10 +10,11 @@
 from __future__ import annotations
 
 import typing
-from pepclibs.helperlibs.Exceptions import ErrorBadFormat
-from pepclibs.helperlibs import Trivial
-from statscollectlibs.parsers import InterruptsParser
 
+from pepclibs.helperlibs import Trivial
+from pepclibs.helperlibs.Exceptions import ErrorBadFormat
+
+from statscollectlibs.parsers import InterruptsParser
 from tests import _Common
 
 if typing.TYPE_CHECKING:

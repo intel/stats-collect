@@ -12,16 +12,17 @@ contents separated by "Timestamp | <time_since_epoch>" lines.
 
 from __future__ import annotations  # Remove when switching to Python 3.10+.
 
-import re
-import os
-import typing
 import itertools
+import os
+import re
+import typing
 from pathlib import Path
+
 from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 
 if typing.TYPE_CHECKING:
-    from typing import IO, Generator, Iterator, TypedDict, Sequence, Literal, Pattern, Final, cast
+    from typing import IO, Final, Generator, Iterator, Literal, Pattern, Sequence, TypedDict, cast
 
     class IRQInfoTypedDict(TypedDict, total=False):
         """
