@@ -7,7 +7,7 @@
 
 """
 Parse raw interrupts statistics, which may contain multiple snapshots of the "/proc/interrupts" file
-contents separated by "Timestamp | <time_since_epoch>" lines.
+contents separated by "Timestamp: <time_since_epoch>" lines.
 """
 
 from __future__ import annotations  # Remove when switching to Python 3.10+.
