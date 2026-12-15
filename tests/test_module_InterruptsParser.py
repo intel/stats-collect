@@ -14,7 +14,7 @@ from types import MappingProxyType
 
 import pytest
 from pepclibs.helperlibs import Trivial
-from pepclibs.helperlibs.Exceptions import ErrorBadFormat
+from pepclibs.helperlibs.Exceptions import Error, ErrorBadFormat
 
 from statscollectlibs.parsers import InterruptsParser
 from tests import _Common
@@ -300,6 +300,20 @@ def test_good_input():
 
         assert cnt == good_input["yield_cnt"], \
                f"Did not get the expected number of yields with good input: '{name}'"
+
+def test_bad_init_args():
+    """Test that 'InterruptsParser' fails with bad constructor arguments."""
+
+    path = _TEST_FILES_DIR / "rpl0-interrupts.raw.txt"
+
+    with pytest.raises(Error, match="but not both"):
+        InterruptsParser.InterruptsParser(path=path, lines=iter(["Timestamp: 1.0"]))
+
+    with pytest.raises(Error, match="Please specify either 'path' or 'lines'$"):
+        InterruptsParser.InterruptsParser()
+
+    with pytest.raises(Error, match="Please provide a Path object"):
+        InterruptsParser.InterruptsParser(path=str(path))  # type: ignore[arg-type]
 
 # TODO: Remove this test in 2027 when old 'timestamp:' format support is dropped.
 def test_old_timestamp_format():
