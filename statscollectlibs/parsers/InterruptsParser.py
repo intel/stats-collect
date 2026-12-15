@@ -464,6 +464,39 @@ class InterruptsParser:
 
         return last_timestamp_pos
 
+    def _parse_last_snapshot(self,
+                             fobj: IO[str],
+                             max_pos: int | None = None) -> tuple[int, DataSetTypedDict]:
+        """
+        Parse the last interrupts statistics snapshot in a file.
+
+        Args:
+            fobj: The interrupts statistics file object to parse the last snapshot from.
+            max_pos: Parse the last snapshot that starts within the first 'max_pos' bytes of
+                     the file. 'None' means the whole file.
+
+        Returns:
+            A tuple of the file position of the last snapshot and the last snapshot dataset.
+        """
+
+        try:
+            pos = self._locate_last_snapshot(fobj, max_pos=max_pos)
+        except OSError as err:
+            errmsg = Error(str(err)).indent(2)
+            raise Error(f"I/O error on file '{self._path}':\n{errmsg}") from err
+
+        try:
+            fobj.seek(pos)
+        except OSError as err:
+            errmsg = Error(str(err)).indent(2)
+            raise Error(f"Cannot set file position to {pos} for file "
+                        f"'{self._path}':\n{errmsg}") from err
+
+        for dataset in self._next(fobj):
+            return pos, dataset
+
+        raise Error(f"Failed to locate the last interrupts statistics snapshot in '{self._path}'")
+
     def get_first_and_last(self) -> tuple[DataSetTypedDict, DataSetTypedDict]:
         """
         Parse and return the first and last interrupts statistics datasets.
@@ -492,50 +525,11 @@ class InterruptsParser:
             errmsg = Error(str(err)).indent(2)
             raise Error(f"Failed to open '{self._path}':\n{errmsg}") from err
 
-        try:
-            pos = self._locate_last_snapshot(fobj)
-        except OSError as err:
-            errmsg = Error(str(err)).indent(2)
-            raise Error(f"I/O error on file '{self._path}':\n{errmsg}") from err
+        pos, dataset2 = self._parse_last_snapshot(fobj)
 
-        try:
-            fobj.seek(pos)
-        except OSError as err:
-            errmsg = Error(str(err)).indent(2)
-            raise Error(f"Cannot set file position to {pos} for file "
-                        f"'{self._path}':\n{errmsg}") from err
-
-        for dataset2 in self._next(fobj):
-            break
-        else:
-            raise Error(f"Failed to locate the last interrupts statistics snapshot in "
-                        f"'{self._path}'")
-
-        # Check if the last snapshot is cut.
-        last_irqname1 = next(reversed(dataset1["irq_info"]))
-        last_irqname2 = next(reversed(dataset2["irq_info"]))
-
-        if last_irqname1 == last_irqname2:
-            return dataset1, dataset2.copy()
-
-        # The last snapshot is cut, find the second to last snapshot.
-        try:
-            pos = self._locate_last_snapshot(fobj, max_pos=pos)
-        except OSError as err:
-            errmsg = Error(str(err)).indent(2)
-            raise Error(f"I/O error on file '{self._path}':\n{errmsg}") from err
-
-        try:
-            fobj.seek(pos)
-        except OSError as err:
-            errmsg = Error(str(err)).indent(2)
-            raise Error(f"Cannot set file position to {pos} for file "
-                        f"'{self._path}':\n{errmsg}") from err
-
-        for dataset2 in self._next(fobj):
-            break
-        else:
-            raise Error(f"Failed to locate the last interrupts statistics snapshot in "
-                        f"'{self._path}'")
+        # The last snapshot is cut if its last IRQ differs from the last IRQ of the first snapshot.
+        # Use the second to last snapshot in this case.
+        if next(reversed(dataset1["irq_info"])) != next(reversed(dataset2["irq_info"])):
+            _, dataset2 = self._parse_last_snapshot(fobj, max_pos=pos)
 
         return dataset1, dataset2.copy()
