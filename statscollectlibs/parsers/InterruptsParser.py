@@ -151,11 +151,11 @@ class InterruptsParser:
         for elt in line.split():
             elt = elt.strip()
             if not elt.startswith("CPU"):
-                raise ErrorBadFormat(f"Bad '/proc/interrupts' header element '{elt}': should start "
+                raise ErrorBadFormat(f"Bad '/proc/interrupts' header element '{elt}': Should start "
                                      f"with 'CPU'")
             cpu = Trivial.str_to_int(elt[len("CPU"):], what="CPU number")
             if cpu < 0:
-                raise ErrorBadFormat(f"Bad '/proc/interrupts' header element '{elt}': negative CPU "
+                raise ErrorBadFormat(f"Bad '/proc/interrupts' header element '{elt}': Negative CPU "
                                      f"number")
             cpus.append(cpu)
 
@@ -188,7 +188,7 @@ class InterruptsParser:
         # The very first line must be a timestamp.
         timestamp = self._parse_timestamp(line1)
         if timestamp is None:
-            self._probe_exception_msg = "Not '/proc/interrupts' data: expected timestamp at the " \
+            self._probe_exception_msg = "Not '/proc/interrupts' data: Expected timestamp at the " \
                                         "first line"
             raise ErrorBadFormat(self._probe_exception_msg)
 
