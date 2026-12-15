@@ -8,6 +8,15 @@
 """
 Parse raw interrupts statistics, which may contain multiple snapshots of the "/proc/interrupts" file
 contents separated by "Timestamp: <time_since_epoch>" lines.
+
+Public classes overview.
+
+    - 'InterruptsParser' - parser for raw interrupts statistics.
+
+Public types overview.
+
+    - 'IRQInfoTypedDict' - the IRQ information dictionary type.
+    - 'DataSetTypedDict' - the data set dictionary type yielded by the 'InterruptsParser' parser.
 """
 
 from __future__ import annotations  # Remove when switching to Python 3.10+.
@@ -66,6 +75,12 @@ class InterruptsParser:
     """
     Parser for raw interrupts statistics, which may contain multiple snapshots of the
     "/proc/interrupts" file contents separated by "Timestamp: <time_since_epoch>" lines.
+
+    Public methods overview.
+
+    - 'probe()' - check if the input data looks like raw interrupts statistics.
+    - 'next()' - yield the parsed '/proc/interrupts' snapshots one at a time.
+    - 'get_first_and_last()' - return the first and last parsed '/proc/interrupts' snapshots.
     """
 
     def __init__(self, path: Path | None = None, lines: Iterator[str] | IO[str] | None = None):
