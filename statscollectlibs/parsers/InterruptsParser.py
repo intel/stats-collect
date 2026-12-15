@@ -46,7 +46,7 @@ if typing.TYPE_CHECKING:
             action: The interrupt handler name.
         """
 
-        irq_num: int | str
+        irq_num: str
         chip_name: str | None
         hwirq: str | None
         action: str | None
