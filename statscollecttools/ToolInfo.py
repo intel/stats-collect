@@ -17,6 +17,6 @@ import typing
 if typing.TYPE_CHECKING:
     from typing import Final
 
-_VERSION: Final[str] = "1.0.77"
+_VERSION: Final[str] = "1.0.78"
 VERSION: Final[str] = _VERSION
 TOOLNAME: Final[str] = "stats-collect"
