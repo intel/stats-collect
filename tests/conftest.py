@@ -28,6 +28,7 @@ _NOHOST_MODULES: frozenset[str] = frozenset({
     "tests.test_module_InterruptsDFBuilder",
     "tests.test_module_InterruptsParser",
     "tests.test_report_command",
+    "tests.test_tool_imports",
 })
 
 def pytest_addoption(parser: pytest.Parser):

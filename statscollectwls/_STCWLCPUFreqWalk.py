@@ -28,9 +28,7 @@ from statscollecttools import _Common
 TOOLNAME = "stc-wl-cpu-freq-walk"
 VERSION = "0.1"
 
-# Configure the root 'main' logger, not a child logger, so that debug messages from pepclibs
-# ('main.pepc.*') are also captured.
-_LOG = Logging.getLogger(Logging.MAIN_LOGGER_NAME).configure(prefix=TOOLNAME)
+_LOG = Logging.getLogger(Logging.MAIN_LOGGER_NAME)
 
 if typing.TYPE_CHECKING:
     from typing import TypedDict, Iterator
@@ -421,6 +419,10 @@ def main():
     """Implement main logic."""
 
     try:
+        # Configure the root 'main' logger, not a child logger, so that debug messages from
+        # pepclibs ('main.pepc.*') are also captured.
+        _LOG.configure(prefix=TOOLNAME)
+
         cmdl = _parse_arguments()
         with _Runner(cmdl) as runner:
             runner.run()

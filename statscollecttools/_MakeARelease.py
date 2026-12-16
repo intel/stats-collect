@@ -59,10 +59,7 @@ if typing.TYPE_CHECKING:
 _VERSION: Final[str] = "0.1"
 _TOOLNAME: Final[str] = "make-a-release"
 
-# Configure the root 'main' logger, not the child 'main.stats-collect', so that messages from
-# pepctools ('main.pepc.*') are also visible (e.g. 'ReleaseHelpers' push instructions).
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.stats-collect")
-Logging.getLogger(Logging.MAIN_LOGGER_NAME).configure(prefix=_TOOLNAME)
 
 def _build_arguments_parser() -> ArgParse.ArgsParser:
     """
@@ -253,6 +250,11 @@ def main():
     """
 
     try:
+        # Configure the root 'main' logger, not the child 'main.stats-collect', so that messages
+        # from pepctools ('main.pepc.*') are also visible (e.g. 'ReleaseHelpers' push
+        # instructions).
+        Logging.getLogger(Logging.MAIN_LOGGER_NAME).configure(prefix=_TOOLNAME)
+
         args = _parse_arguments()
         cmdl = _get_cmdline_args(args)
         _main(cmdl)

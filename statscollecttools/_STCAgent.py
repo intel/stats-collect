@@ -167,8 +167,7 @@ _SUPPORTED_STATS: Final[tuple[str, ...]] = ("turbostat", "interrupts", "ipmi-oob
 # Idle time in seconds after which 'stc-agent' exits if no client connects.
 _NO_CLIENT_TIMEOUT: Final[int] = 3600
 
-# Configure the root 'main' logger, not a child logger, to also capture 'main.pepc.*' messages.
-_LOG = Logging.getLogger(Logging.MAIN_LOGGER_NAME).configure(prefix=_TOOLNAME)
+_LOG = Logging.getLogger(Logging.MAIN_LOGGER_NAME)
 
 class _ClientDisconnected(Exception):
     """Raise when a client disconnects."""
@@ -1411,6 +1410,10 @@ def main() -> int:
     """Script entry point."""
 
     try:
+        # Configure the root 'main' logger, not a child logger, to also capture 'main.pepc.*'
+        # messages.
+        _LOG.configure(prefix=_TOOLNAME)
+
         return _main()
     except KeyboardInterrupt:
         _LOG.info("\nInterrupted, exiting")

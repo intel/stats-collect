@@ -51,9 +51,7 @@ if typing.TYPE_CHECKING:
 _VERSION: Final[str] = ToolInfo.VERSION
 _TOOLNAME: Final[str] = "stc-agent-ipmi-helper"
 
-# Configure the root 'main' logger, not a child logger, so that debug messages from pepclibs
-# ('main.pepc.*') are also captured.
-_LOG = Logging.getLogger(Logging.MAIN_LOGGER_NAME).configure(prefix=_TOOLNAME)
+_LOG = Logging.getLogger(Logging.MAIN_LOGGER_NAME)
 
 # The Linux kernel modules required for local (in-band) IPMI access.
 _IPMI_MODULES: Final[tuple[str, ...]] = ("ipmi_devintf", "ipmi_si")
@@ -197,6 +195,10 @@ def main() -> int:
     """Script entry point."""
 
     try:
+        # Configure the root 'main' logger, not a child logger, so that debug messages from
+        # pepclibs ('main.pepc.*') are also captured.
+        _LOG.configure(prefix=_TOOLNAME)
+
         return _main()
     except KeyboardInterrupt:
         _LOG.info("\nInterrupted, exiting")
