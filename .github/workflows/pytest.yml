@@ -74,9 +74,11 @@ jobs:
       - name: "Create pepc sibling symlink"
         run: ln -s "$GITHUB_WORKSPACE/pepc" "${GITHUB_WORKSPACE%/*}/pepc"
 
+      # Use ldconfig rather than LD_LIBRARY_PATH, because sudo drops LD_LIBRARY_PATH.
       - name: "Configure Python runtime libraries"
         run: |
-            echo "LD_LIBRARY_PATH=${pythonLocation}/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+            echo "${pythonLocation}/lib" | sudo tee /etc/ld.so.conf.d/setup-python.conf
+            sudo ldconfig
 
       - name: "Install dependencies"
         run: |
