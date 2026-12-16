@@ -74,6 +74,10 @@ jobs:
       - name: "Create pepc sibling symlink"
         run: ln -s "$GITHUB_WORKSPACE/pepc" "${GITHUB_WORKSPACE%/*}/pepc"
 
+      - name: "Configure Python runtime libraries"
+        run: |
+            echo "LD_LIBRARY_PATH=${pythonLocation}/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+
       - name: "Install dependencies"
         run: |
             python -m pip install --upgrade pip
