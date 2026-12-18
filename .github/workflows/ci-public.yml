@@ -34,5 +34,5 @@ jobs:
     uses: ./.github/workflows/pytest.yml
     with:
       pepc_repo: intel/pepc
-      # setup-python has no Python 3.9 for Ubuntu 26.04.
+      # setup-python has no Python 3.9 for Ubuntu 26.04. Remove when dropping Python 3.9.
       runs_on: ubuntu-24.04
