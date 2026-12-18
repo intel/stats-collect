@@ -74,7 +74,7 @@ class TurbostatDFBuilder:
             assert cpu is not None
             prefix = f"CPU{cpu}"
         else:
-            raise Error("BUG: unsupported scope '{scope}'")
+            raise Error(f"BUG: unsupported scope '{scope}'")
 
         for metric, value in tstat.items():
             if self.mdo and metric not in self.mdo.mdd:

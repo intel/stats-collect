@@ -27,6 +27,7 @@ _NOHOST_MODULES: frozenset[str] = frozenset({
     "tests.test_logging_cmdl",
     "tests.test_module_InterruptsDFBuilder",
     "tests.test_module_InterruptsParser",
+    "tests.test_module_TurbostatDFBuilder",
     "tests.test_report_command",
     "tests.test_tool_imports",
     "tests.test_tool_main",
