@@ -32,7 +32,7 @@ jobs:
           done
 
       - name: "Checkout Repository"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -51,13 +51,13 @@ jobs:
             git rev-list --pretty=oneline "$from..HEAD" -- || true
 
       - name: "Set up Python ${{ inputs.python_version }}"
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ inputs.python_version }}
           cache: 'pip'
 
       - name: "Checkout pepc"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: intel-innersource/applications.validation.server-powerlab.pepc
           token: ${{ secrets.PEPC_READ_TOKEN }}

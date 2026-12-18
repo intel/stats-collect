@@ -40,10 +40,10 @@ jobs:
           done
 
       - name: "Checkout Repository"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: "Set up Python ${{ matrix.python-version }}"
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: 'pip'
@@ -62,7 +62,7 @@ jobs:
 #            [ "$nproc" -le 16 ] || nproc=16
 #            pytest -v --numprocesses "$nproc" --cov=statscollectlibs --cov=statscollecttools --cov=statscollectwls --cov-append
       - name: "Checkout pepc"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: ${{ inputs.pepc_repo }}
           token: ${{ secrets.PEPC_READ_TOKEN }}
