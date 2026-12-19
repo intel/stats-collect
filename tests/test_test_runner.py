@@ -63,3 +63,18 @@ def test_capture_output():
 
     expected = "Direct stderr\nfake_tool: warning: Logged warning\n"
     assert stderr == expected, f"Bad captured stderr:\n{stderr}"
+
+def test_capture_output_restores_logger():
+    """
+    Test that 'run_tool()' with 'capture_output=True' restores the logger state that the
+    command-line options of the tool change.
+    """
+
+    tool = _get_fake_tool()
+    log = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.fake_tool")
+    state = (log.prefix, log.colored, log.debug_module_names)
+
+    TestRunner.run_tool(tool, "fake_tool", "--debug-modules Fake", capture_output=True)
+
+    new_state = (log.prefix, log.colored, log.debug_module_names)
+    assert new_state == state, f"Logger state {new_state} was not restored to {state}"
