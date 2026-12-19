@@ -12,6 +12,7 @@ Misc. helper functions related to file-system operations.
 import os
 import shutil
 from pathlib import Path
+from pepclibs.helperlibs import Trivial
 from pepclibs.helperlibs.Exceptions import ErrorExists
 
 # pylint: disable=wildcard-import,unused-wildcard-import
@@ -43,7 +44,7 @@ def _copy_dir(src: Path, dst: Path):
     _mkdir(dst.parent)
 
     try:
-        if dst.resolve() in src.resolve().parents:
+        if Trivial.realpath(dst) in Trivial.realpath(src).parents:
             raise Error(f"cannot recursively copy '{src}' to '{dst}': the destination is a "
                         f"sub-path of the source")
 
@@ -119,7 +120,7 @@ def symlink(linkpath: Path, target: Path, exist_ok: bool=False, relative: bool=F
         resolved = {}
         for var in ("target", "linkpath"):
             try:
-                resolved[var] = locals()[var].resolve()
+                resolved[var] = Trivial.realpath(locals()[var])
             except OSError as err:
                 errmsg = Error(err).indent(2)
                 raise Error(f"failed to resolve path '{locals()[var]}':\n{errmsg}") from err

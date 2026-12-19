@@ -271,7 +271,7 @@ def _main(pman: ProcessManagerType, cmdl: _CmdlineArgsTypedDict):
     if src_path.startswith(("git+", "http://", "https://")):
         pepc_src = InstallPepc.PEPC_GIT_INSTALL_SRC
     else:
-        pepc_src = str(Path(src_path).resolve().parent / "pepc")
+        pepc_src = str(Trivial.realpath(src_path).parent / "pepc")
 
     pepc_min_version = _get_pepc_min_version()
 
