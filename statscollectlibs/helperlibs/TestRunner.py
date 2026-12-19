@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import sys
 import typing
 from io import StringIO
@@ -85,9 +86,10 @@ def run_tool(tool: ModuleType,
         Tuple of (stdout, stderr) strings. Returns empty strings when 'capture_output' is False.
 
     Notes:
-        - When 'capture_output' is True, stdout and stderr are redirected to 'StringIO' buffers.
-          'StringIO.isatty()' returns 'False', so the logger treats output as non-TTY and
-          suppresses ANSI color codes unless '--force-color' is specified.
+        - When 'capture_output' is True, 'sys.stdout', 'sys.stderr', and the log messages are
+          redirected to 'StringIO' buffers. 'StringIO.isatty()' returns 'False', so the logger
+          treats output as non-TTY and suppresses ANSI color codes unless '--force-color' is
+          specified.
     """
 
     if not ignore:
@@ -100,37 +102,36 @@ def run_tool(tool: ModuleType,
     saved_argv = sys.argv.copy()
     sys.argv = argv
 
-    stdout_buf = None
-    stderr_buf = None
+    stdout_buf = StringIO()
+    stderr_buf = StringIO()
     log = None
     saved_handlers = None
     saved_level = None
 
     try:
-        if capture_output:
-            stdout_buf = StringIO()
-            stderr_buf = StringIO()
-            log = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.{toolname}")
-            # Save existing handlers and log level to restore later (for test isolation).
-            saved_handlers = log.handlers.copy()
-            saved_level = log.level
-            # Reconfigure logger to detect command-line flags in 'argv' (e.g., '--force-color').
-            log.configure(prefix=toolname, argv=argv)
-            log.add_info_stream(stdout_buf)
-            log.add_error_stream(stderr_buf)
+        with contextlib.ExitStack() as stack:
+            if capture_output:
+                log = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.{toolname}")
+                # Save existing handlers and log level to restore later (for test isolation).
+                saved_handlers = log.handlers.copy()
+                saved_level = log.level
+                # Reconfigure logger to detect command-line flags in 'argv' (e.g., '--force-color').
+                log.configure(prefix=toolname, info_stream=stdout_buf, error_stream=stderr_buf,
+                              argv=argv)
 
-        _run_tool(tool, toolname, arguments, pman, exp_exc, ignore)
+                stack.enter_context(contextlib.redirect_stdout(stdout_buf))
+                stack.enter_context(contextlib.redirect_stderr(stderr_buf))
+
+            _run_tool(tool, toolname, arguments, pman, exp_exc, ignore)
     finally:
         sys.argv = saved_argv
-        if capture_output and log and stdout_buf and stderr_buf:
-            log.remove_info_stream(stdout_buf)
-            log.remove_error_stream(stderr_buf)
+        if log is not None:
             # Restore the original handlers and log level to maintain test isolation.
             if saved_handlers is not None:
                 log.handlers = saved_handlers
             if saved_level is not None:
                 log.setLevel(saved_level)
 
-    if capture_output and stdout_buf and stderr_buf:
+    if capture_output:
         return (stdout_buf.getvalue(), stderr_buf.getvalue())
     return ("", "")
