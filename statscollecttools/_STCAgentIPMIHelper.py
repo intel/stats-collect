@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import sys
 import time
+import shlex
 import typing
 import argparse
 from pathlib import Path
@@ -148,11 +149,11 @@ def _main() -> int:
 
     cmd = "ipmitool"
     if cmdl["host"]:
-        cmd += f" -I '{cmdl['interface']}' -H '{cmdl['host']}'"
+        cmd += f" -I {shlex.quote(cmdl['interface'])} -H {shlex.quote(cmdl['host'])}"
     if cmdl["user"]:
-        cmd += f" -U '{cmdl['user']}'"
+        cmd += f" -U {shlex.quote(cmdl['user'])}"
     if cmdl["password_file"]:
-        cmd += f" -f '{cmdl['password_file']}'"
+        cmd += f" -f {shlex.quote(str(cmdl['password_file']))}"
     cmd += " sdr list full"
 
     with LocalProcessManager.LocalProcessManager() as pman:
