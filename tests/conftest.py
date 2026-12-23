@@ -5,7 +5,13 @@
 #
 # Author: Artem Bityutskiy <artem.bityutskiy@linux.intel.com>
 
-"""Add custom options for the tests."""
+"""
+Add custom options for the tests.
+
+Parallel test runs with pytest-xdist ('-n') are supported only on the local host. Tests on a remote
+host ('-H <hostname>') run serially and '-n' is ignored, because tests running in parallel on the
+same remote host may break each other.
+"""
 
 from __future__ import annotations
 
@@ -20,7 +26,7 @@ from pepclibs.helperlibs import Logging
 from statscollecttools import ToolInfo
 
 if typing.TYPE_CHECKING:
-    pass
+    from collections.abc import Generator
 
 # The test modules that do not require a host connection.
 _NOHOST_MODULES: frozenset[str] = frozenset({
@@ -67,6 +73,31 @@ def pytest_generate_tests(metafunc: pytest.Metafunc):
 
     metafunc.parametrize("hostspec", [hostname], scope="module")
     metafunc.parametrize("username", [username], scope="module")
+
+@pytest.hookimpl(wrapper=True)
+def pytest_cmdline_main(config: pytest.Config) -> \
+                            Generator[None, int | pytest.ExitCode, int | pytest.ExitCode]:
+    """
+    Run the tests serially on a remote host, ignoring the pytest-xdist '-n' option.
+
+    Args:
+        config: The pytest configuration object.
+
+    Returns:
+        The exit code returned by the other 'pytest_cmdline_main()' implementations.
+
+    Notes:
+        - The pytest-xdist 'pytest_cmdline_main()' hook resolves '-n' and '--dist' into workers.
+          A hook wrapper runs before all regular hook implementations, so the options set here
+          take effect.
+    """
+
+    if config.getoption("hostname") != "localhost":
+        # With 0 processes, pytest-xdist starts no workers, also for '-n auto', '--dist', and
+        # '--tx'.
+        config.option.numprocesses = 0
+
+    return (yield)
 
 def pytest_configure(config: pytest.Config):
     """
