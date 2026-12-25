@@ -33,19 +33,19 @@ class ParserBase:
         if path and lines:
             raise Error("Please, specify either 'path' or 'lines', but not both")
 
-        if not path and not lines:
-            raise Error("Please, specify either 'path' or 'lines'")
-
         self._path = path
-        self._lines = lines
 
         if path:
             try:
                 # pylint: disable=consider-using-with
-                self._lines = open(path, "r", encoding="utf-8")
+                self._lines: Iterator[str] | IO[str] = open(path, "r", encoding="utf-8")
             except OSError as err:
                 errmsg = Error(str(err)).indent(2)
                 raise Error(f"Failed to open '{path}':\n{errmsg}") from err
+        elif lines:
+            self._lines = lines
+        else:
+            raise Error("Please, specify either 'path' or 'lines'")
 
     def _next(self) -> Generator[dict, None, None]: # pylint: disable=no-self-use
         """
