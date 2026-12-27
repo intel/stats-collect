@@ -13,6 +13,9 @@ Versioning practices: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- Require pepc v2.0.15 or newer, which adds the `Trivial.realpath()` API that
+  stats-collect uses now.
+
 ## [1.0.79] - 2026-12-18
 
 ### Changed
