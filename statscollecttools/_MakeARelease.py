@@ -31,9 +31,7 @@ from pepctools import ReleaseHelpers
 
 if typing.TYPE_CHECKING:
     import argparse
-    from typing import Final, Literal, cast
-
-    _SkippableStepsType = Literal["branch-check", "remotes-check", "uncommitted-check"]
+    from typing import Final, cast
 
     class _CmdlineArgsTypedDict(typing.TypedDict, total=False):
         """
@@ -58,6 +56,11 @@ if typing.TYPE_CHECKING:
 
 _VERSION: Final[str] = "0.1"
 _TOOLNAME: Final[str] = "make-a-release"
+
+# The names of the steps that the '--skip' option can skip. Defined outside the
+# 'typing.TYPE_CHECKING' block, because '_SKIPPABLE_STEPS' is built from it at run time.
+_SkippableStepsType = typing.Literal["branch-check", "remotes-check", "uncommitted-check"]
+_SKIPPABLE_STEPS: Final[tuple[_SkippableStepsType, ...]] = typing.get_args(_SkippableStepsType)
 
 _LOG = Logging.getLogger(f"{Logging.MAIN_LOGGER_NAME}.stats-collect")
 
@@ -86,9 +89,9 @@ def _build_arguments_parser() -> ArgParse.ArgsParser:
     text = """Increment the major version component: x.y.z -> (x+1).0.0."""
     parser.add_argument("-M", "--major", help=text, action="store_true")
 
-    text = """Skip one or more steps. Accepts a comma-separated list of step names. Valid step
-              names are: 'branch-check', 'remotes-check', 'uncommitted-check'. For development \
-              and debugging only."""
+    steps = ", ".join(f"'{step}'" for step in _SKIPPABLE_STEPS)
+    text = f"""Skip one or more steps. Accepts a comma-separated list of step names. Valid step
+               names are: {steps}. For development and debugging only."""
     parser.add_argument("--skip", help=text, default="")
 
     text = """Restore all files modified by this tool upon exit. For development and debugging
@@ -148,9 +151,7 @@ def _get_cmdline_args(args: argparse.Namespace) -> _CmdlineArgsTypedDict:
         else:
             cmdl["skip"] = skip
 
-        valid_skip: set[_SkippableStepsType] = {
-            "branch-check", "remotes-check", "uncommitted-check"
-        }
+        valid_skip = set(_SKIPPABLE_STEPS)
 
         unknown = cmdl["skip"] - valid_skip
         if unknown:
