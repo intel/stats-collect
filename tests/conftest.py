@@ -31,6 +31,7 @@ if typing.TYPE_CHECKING:
 # The test modules that do not require a host connection.
 _NOHOST_MODULES: frozenset[str] = frozenset({
     "tests.test_logging_cmdl",
+    "tests.test_make_a_release",
     "tests.test_module_InterruptsDFBuilder",
     "tests.test_module_InterruptsParser",
     "tests.test_module_TurbostatDFBuilder",
